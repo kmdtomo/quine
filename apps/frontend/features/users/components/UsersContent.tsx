@@ -7,6 +7,7 @@ import { useConvexAuth } from "@convex-dev/auth/react";
 import { api } from "@convex/_generated/api";
 import { usePreloadedQuery, type Preloaded } from "convex/react";
 
+import { profileRoles } from "@data/profile-roles";
 import {
   getTechnologyByKey,
   type TechnologyKey,
@@ -42,18 +43,28 @@ export function UsersContent({ preloadedUsers }: UsersContentProps) {
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const normalizedSearch = search.trim().toLowerCase();
   const roleOptions = useMemo(() => {
-    const roles = Array.from(
+    const profileRoleSet = new Set<string>(profileRoles);
+    const additionalRoles = Array.from(
       new Set(
         result.users.flatMap((user) => {
           const userRole = user.role?.trim();
           return userRole ? [userRole] : [];
         }),
       ),
-    ).sort((left, right) => left.localeCompare(right));
+    )
+      .filter((userRole) => !profileRoleSet.has(userRole))
+      .sort((left, right) => left.localeCompare(right));
 
     return [
       { label: "All roles", value: ALL_ROLES },
-      ...roles.map((userRole) => ({ label: userRole, value: userRole })),
+      ...profileRoles.map((profileRole) => ({
+        label: profileRole,
+        value: profileRole,
+      })),
+      ...additionalRoles.map((userRole) => ({
+        label: userRole,
+        value: userRole,
+      })),
     ];
   }, [result.users]);
   const selectedTechnologies = selectedTechnologyKeys.flatMap(
@@ -143,7 +154,7 @@ export function UsersContent({ preloadedUsers }: UsersContentProps) {
     <div className="min-h-svh bg-[#1A1A1A] text-white">
       <AppHeader />
 
-      <main className="h-svh overflow-y-auto pt-[68px]">
+      <main className="relative h-svh overflow-y-auto pt-[68px]">
         <div className="mx-auto w-full max-w-7xl px-4 pb-12 max-[520px]:px-3 max-[520px]:pb-8">
           <UsersHeroSection />
           <UsersFilterSection

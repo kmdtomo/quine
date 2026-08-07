@@ -31,7 +31,7 @@ export function UsersGridSection({
           ))}
         </section>
       ) : (
-        <section className="flex flex-col items-center gap-2 px-6 py-12 text-center text-[#999]">
+        <section className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center text-[#999]">
           <SearchIcon
             className="size-10 opacity-60"
             strokeWidth={1.5}

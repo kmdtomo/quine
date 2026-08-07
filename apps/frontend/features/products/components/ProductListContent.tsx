@@ -147,7 +147,7 @@ export function ProductListContent({
     <div className="min-h-svh bg-[#1A1A1A] text-white">
       <AppHeader />
 
-      <main className="mx-auto flex min-h-svh w-full max-w-7xl flex-col px-6 pt-[92px] pb-10">
+      <main className="relative mx-auto flex min-h-svh w-full max-w-7xl flex-col px-6 pt-[92px] pb-10">
         <section className="mb-8">
           <span className="text-xs font-bold tracking-[0.18em] text-primary uppercase">
             Products
@@ -312,18 +312,18 @@ export function ProductListContent({
             })}
           </section>
         ) : (
-          <section className="grid min-h-80 place-items-center rounded-[16px] border border-[#3A3A3A] bg-[#272727] p-8 text-center">
-            <div>
-              <div className="mx-auto mb-4 grid size-16 place-items-center rounded-full border border-white/10 text-white/35">
-                <SearchIcon className="size-7" aria-hidden="true" />
-              </div>
-              <h2 className="text-lg font-bold text-white/70">
-                No products match your filters
-              </h2>
-              <p className="mt-2 text-sm text-white/35">
-                Try removing a stack or broadening your search.
-              </p>
-            </div>
+          <section className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center text-[#999]">
+            <SearchIcon
+              className="size-10 opacity-60"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+            <h2 className="text-base font-bold text-white">
+              No products match your filters
+            </h2>
+            <p className="text-xs text-[#999]">
+              Try removing a stack or broadening your search.
+            </p>
           </section>
         )}
       </main>
