@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import { SearchIcon } from "lucide-react";
 
 import { UserCard } from "./UserCard";
@@ -6,18 +7,27 @@ import type { UsersListItem } from "./users-types";
 type UsersGridSectionProps = {
   isTruncated: boolean;
   users: UsersListItem[];
+  onUserNavigation: (
+    event: MouseEvent<HTMLAnchorElement>,
+    profileHref: string,
+  ) => void;
 };
 
 export function UsersGridSection({
   isTruncated,
   users,
+  onUserNavigation,
 }: UsersGridSectionProps) {
   return (
     <>
       {users.length > 0 ? (
         <section className="grid grid-cols-1 gap-4 min-[521px]:grid-cols-2 min-[821px]:grid-cols-3 min-[1101px]:grid-cols-4">
           {users.map((user) => (
-            <UserCard key={user._id} user={user} />
+            <UserCard
+              key={user._id}
+              user={user}
+              onNavigate={onUserNavigation}
+            />
           ))}
         </section>
       ) : (

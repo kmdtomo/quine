@@ -11,6 +11,8 @@ import {
   SearchIcon,
 } from "lucide-react";
 
+import { useConvexAuth } from "@convex-dev/auth/react";
+
 import { CreateItemDialog } from "@/components/app/CreateItemDialog";
 import { QuineLogo } from "@/components/brand/QuineLogo";
 import { cn } from "@/lib/utils";
@@ -59,6 +61,7 @@ export function AppHeader({
   guideHref = HOME_HREF,
 }: AppHeaderProps) {
   const pathname = usePathname();
+  const { isAuthenticated } = useConvexAuth();
   const activeItem = getActiveItem(pathname);
   const [createOpen, setCreateOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -127,6 +130,10 @@ export function AppHeader({
                 }
 
                 if (item.key === "create") {
+                  if (!isAuthenticated) {
+                    return null;
+                  }
+
                   return (
                     <li key={item.key}>
                       <button

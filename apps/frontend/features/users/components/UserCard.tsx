@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -11,10 +12,15 @@ const VISIBLE_TECHNOLOGY_COUNT = 5;
 
 type UserCardProps = {
   user: UsersListItem;
+  onNavigate: (
+    event: MouseEvent<HTMLAnchorElement>,
+    profileHref: string,
+  ) => void;
 };
 
-export function UserCard({ user }: UserCardProps) {
+export function UserCard({ user, onNavigate }: UserCardProps) {
   const displayName = user.name?.trim() || user.username;
+  const profileHref = `/@${encodeURIComponent(user.username)}`;
   const bannerImage = user.banner?.trim() || DEFAULT_BANNER_IMAGE;
   const avatarImage = user.image?.trim();
   const visibleTechnologies = user.technologies.slice(
@@ -28,8 +34,9 @@ export function UserCard({ user }: UserCardProps) {
 
   return (
     <Link
-      href={`/@${encodeURIComponent(user.username)}`}
+      href={profileHref}
       className="group flex h-auto flex-col overflow-hidden rounded-[16px] border border-[#3A3A3A] bg-[#272727] shadow-[0_1px_3px_rgba(0,0,0,0.3),0_1px_2px_rgba(0,0,0,0.2)] transition hover:-translate-y-0.5 hover:border-primary/35"
+      onClick={(event) => onNavigate(event, profileHref)}
     >
       <div className="relative h-[110px] shrink-0 overflow-visible">
         <Image

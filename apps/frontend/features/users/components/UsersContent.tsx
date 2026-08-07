@@ -1,7 +1,9 @@
 "use client";
 
+import type { MouseEvent } from "react";
 import { useMemo, useRef, useState } from "react";
 
+import { useConvexAuth } from "@convex-dev/auth/react";
 import { api } from "@convex/_generated/api";
 import { usePreloadedQuery, type Preloaded } from "convex/react";
 
@@ -11,6 +13,7 @@ import {
 } from "@data/tech-stack";
 
 import { AppHeader } from "@/components/app/AppHeader";
+import { SigninModal } from "@/features/auth/components/SigninModal";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 
 import { UsersFilterSection } from "./UsersFilterSection";
@@ -25,6 +28,7 @@ type UsersContentProps = {
 };
 
 export function UsersContent({ preloadedUsers }: UsersContentProps) {
+  const { isAuthenticated, isLoading } = useConvexAuth();
   const result = usePreloadedQuery(preloadedUsers);
   const [search, setSearch] = useState("");
   const [role, setRole] = useState(ALL_ROLES);
@@ -32,6 +36,9 @@ export function UsersContent({ preloadedUsers }: UsersContentProps) {
     TechnologyKey[]
   >([]);
   const [technologyDialogOpen, setTechnologyDialogOpen] = useState(false);
+  const [signinProfileHref, setSigninProfileHref] = useState<string | null>(
+    null,
+  );
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const normalizedSearch = search.trim().toLowerCase();
   const roleOptions = useMemo(() => {
@@ -118,6 +125,20 @@ export function UsersContent({ preloadedUsers }: UsersContentProps) {
     );
   }
 
+  function handleUserNavigation(
+    event: MouseEvent<HTMLAnchorElement>,
+    profileHref: string,
+  ) {
+    if (isAuthenticated) {
+      return;
+    }
+
+    event.preventDefault();
+    if (!isLoading) {
+      setSigninProfileHref(profileHref);
+    }
+  }
+
   return (
     <div className="min-h-svh bg-[#1A1A1A] text-white">
       <AppHeader />
@@ -141,6 +162,7 @@ export function UsersContent({ preloadedUsers }: UsersContentProps) {
           <UsersGridSection
             isTruncated={result.isTruncated}
             users={filteredUsers}
+            onUserNavigation={handleUserNavigation}
           />
         </div>
       </main>
@@ -152,6 +174,16 @@ export function UsersContent({ preloadedUsers }: UsersContentProps) {
           onClose={() => setTechnologyDialogOpen(false)}
         />
       ) : null}
+
+      <SigninModal
+        open={signinProfileHref !== null}
+        redirectTo={signinProfileHref ?? "/users"}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSigninProfileHref(null);
+          }
+        }}
+      />
     </div>
   );
 }
