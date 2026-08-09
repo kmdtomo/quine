@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 import {
   CopyIcon,
   GripVerticalIcon,
@@ -19,8 +24,12 @@ import {
   insertProductContentBlockAfter,
   removeProductContentBlock,
   transformProductContentBlock,
+  type ProductContentBlockType,
 } from "../product-content-editor-actions";
-import { ProductContentBlockTypeMenu } from "./ProductContentBlockTypeMenu";
+import {
+  ProductContentBlockTypeMenu,
+  productContentBlockOptions,
+} from "./ProductContentBlockTypeMenu";
 
 type ProductContentBlockControlsProps = {
   anchorElement: HTMLElement;
@@ -30,12 +39,15 @@ export function ProductContentBlockControls({
   anchorElement,
 }: ProductContentBlockControlsProps) {
   const [editor] = useLexicalComposerContext();
+  const insertMenuRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const targetLineRef = useRef<HTMLDivElement>(null);
   const [blockElement, setBlockElement] = useState<HTMLElement | null>(null);
   const [insertMenuOpen, setInsertMenuOpen] = useState(false);
+  const [insertMenuActiveIndex, setInsertMenuActiveIndex] = useState(0);
   const [blockMenuOpen, setBlockMenuOpen] = useState(false);
   const [transformMenuOpen, setTransformMenuOpen] = useState(false);
+  const menuOpen = insertMenuOpen || blockMenuOpen || transformMenuOpen;
 
   useEffect(() => {
     function closeMenus(event: MouseEvent) {
@@ -64,31 +76,107 @@ export function ProductContentBlockControls({
     };
   }, []);
 
+  useEffect(() => {
+    if (!insertMenuOpen) {
+      return;
+    }
+
+    const animationFrame = requestAnimationFrame(() => {
+      insertMenuRef.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(animationFrame);
+  }, [insertMenuOpen]);
+
+  function selectInsertBlock(type: ProductContentBlockType) {
+    if (blockElement === null) {
+      return;
+    }
+
+    insertProductContentBlockAfter(editor, blockElement, type);
+    setInsertMenuOpen(false);
+    editor.focus();
+  }
+
+  function handleInsertMenuKeyDown(
+    event: ReactKeyboardEvent<HTMLDivElement>,
+  ) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      setInsertMenuOpen(false);
+      editor.focus();
+      return;
+    }
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      event.stopPropagation();
+      setInsertMenuActiveIndex(
+        (index) => (index + 1) % productContentBlockOptions.length,
+      );
+      return;
+    }
+
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      event.stopPropagation();
+      setInsertMenuActiveIndex(
+        (index) =>
+          (index - 1 + productContentBlockOptions.length) %
+          productContentBlockOptions.length,
+      );
+      return;
+    }
+
+    if (event.key === "Enter") {
+      const option = productContentBlockOptions[insertMenuActiveIndex];
+      if (option === undefined) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      selectInsertBlock(option.type);
+    }
+  }
+
   return (
     <DraggableBlockPlugin_EXPERIMENTAL
       anchorElem={anchorElement}
       menuRef={menuRef}
       targetLineRef={targetLineRef}
-      isOnMenu={(element) => menuRef.current?.contains(element) ?? false}
+      isOnMenu={(element) =>
+        menuOpen || (menuRef.current?.contains(element) ?? false)
+      }
       onElementChanged={(element) => {
+        if (menuOpen) {
+          return;
+        }
         setBlockElement(element);
-        setInsertMenuOpen(false);
-        setBlockMenuOpen(false);
-        setTransformMenuOpen(false);
       }}
       menuComponent={
         <div
           ref={menuRef}
-          className="absolute top-0 left-0 z-30 flex items-center rounded-md border border-white/[0.08] bg-[#1D1D1D] p-0.5 text-[#909090] opacity-0 shadow-lg shadow-black/30 transition-opacity hover:opacity-100 focus-within:opacity-100"
+          className={cn(
+            "absolute top-0 left-0 z-30 flex items-center rounded-full border border-white/[0.08] bg-[#1D1D1D] p-0.5 text-[#909090] opacity-0 shadow-lg shadow-black/30 transition-opacity hover:opacity-100 focus-within:opacity-100",
+            menuOpen && "flex! opacity-100!",
+          )}
         >
           <div className="relative">
             <button
               type="button"
               aria-label="Add block below"
               title="Add block below"
-              className="grid size-7 place-items-center rounded text-[#A8A8A8] hover:bg-white/[0.08] hover:text-white"
+              className={cn(
+                "grid size-7 place-items-center rounded-l-full rounded-r-md text-[#A8A8A8] transition-colors hover:bg-white/[0.08] hover:text-white",
+                insertMenuOpen && "bg-white/[0.08] text-white",
+              )}
               onClick={() => {
-                setInsertMenuOpen((open) => !open);
+                if (insertMenuOpen) {
+                  setInsertMenuOpen(false);
+                } else {
+                  setInsertMenuActiveIndex(0);
+                  setInsertMenuOpen(true);
+                }
                 setBlockMenuOpen(false);
                 setTransformMenuOpen(false);
               }}
@@ -96,12 +184,16 @@ export function ProductContentBlockControls({
               <PlusIcon className="size-4" />
             </button>
             {insertMenuOpen && blockElement !== null ? (
-              <div className="absolute top-full left-0 pt-1.5">
+              <div
+                ref={insertMenuRef}
+                tabIndex={-1}
+                className="absolute top-full left-0 pt-1.5 outline-none"
+                onKeyDown={handleInsertMenuKeyDown}
+              >
                 <ProductContentBlockTypeMenu
-                  onSelect={(type) => {
-                    insertProductContentBlockAfter(editor, blockElement, type);
-                    setInsertMenuOpen(false);
-                  }}
+                  activeIndex={insertMenuActiveIndex}
+                  onActiveIndexChange={setInsertMenuActiveIndex}
+                  onSelect={selectInsertBlock}
                 />
               </div>
             ) : null}
@@ -112,7 +204,10 @@ export function ProductContentBlockControls({
               type="button"
               aria-label="Drag block or open block menu"
               title="Drag block or open block menu"
-              className="grid size-7 cursor-grab place-items-center rounded text-[#8D8D8D] hover:bg-white/[0.08] hover:text-white active:cursor-grabbing"
+              className={cn(
+                "grid size-7 cursor-grab place-items-center rounded-l-md rounded-r-full text-[#8D8D8D] transition-colors hover:bg-white/[0.08] hover:text-white active:cursor-grabbing",
+                blockMenuOpen && "bg-white/[0.08] text-white",
+              )}
               onClick={() => {
                 setBlockMenuOpen((open) => !open);
                 setInsertMenuOpen(false);
