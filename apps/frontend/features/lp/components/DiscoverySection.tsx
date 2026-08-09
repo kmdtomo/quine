@@ -1,9 +1,10 @@
 import Image from "next/image";
 
+import { TechnologyLogo } from "@/components/tech-stack/TechnologyLogo";
+
 import {
   DISCOVERY_FILTER_CHIPS,
   DISCOVERY_PRODUCTS,
-  techLogoSrc,
 } from "../data/showcase";
 import styles from "../lp.module.css";
 import { RevealOnScroll } from "./RevealOnScroll";
@@ -74,13 +75,14 @@ export function DiscoverySection() {
                 <div className={styles.discoveryChips}>
                   {DISCOVERY_FILTER_CHIPS.map((chip) => (
                     <span key={chip.key} className={styles.discoveryChip}>
-                      <img
-                        src={techLogoSrc(chip.key)}
+                      <TechnologyLogo
+                        name={chip.key}
                         alt=""
-                        width={16}
-                        height={16}
-                        loading="lazy"
-                        decoding="async"
+                        backdrop="auto"
+                        className="size-4 rounded-none border-0 bg-transparent"
+                        fallbackClassName="text-[9px] text-white"
+                        imageClassName="size-full"
+                        logoColor="auto"
                       />
                       {chip.name}
                       <CloseIcon />
@@ -115,15 +117,15 @@ export function DiscoverySection() {
                           </div>
                           <div className={styles.productItemBadges}>
                             {product.stacks.slice(0, 6).map((stackKey) => (
-                              <img
+                              <TechnologyLogo
                                 key={stackKey}
-                                src={techLogoSrc(stackKey)}
+                                name={stackKey}
                                 alt=""
-                                className={styles.productItemBadge}
-                                width={22}
-                                height={22}
-                                loading="lazy"
-                                decoding="async"
+                                backdrop="auto"
+                                className={`${styles.productItemBadge} border-0 bg-transparent`}
+                                fallbackClassName="text-[9px] text-white"
+                                imageClassName="size-full"
+                                logoColor="auto"
                               />
                             ))}
                             {product.stacks.length > 6 ? (

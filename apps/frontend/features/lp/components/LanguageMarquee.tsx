@@ -1,4 +1,6 @@
-import { MARQUEE_TECHNOLOGIES, techLogoSrc } from "../data/showcase";
+import { TechnologyLogo } from "@/components/tech-stack/TechnologyLogo";
+
+import { MARQUEE_TECHNOLOGIES } from "../data/showcase";
 import styles from "../lp.module.css";
 
 export function LanguageMarquee() {
@@ -8,29 +10,28 @@ export function LanguageMarquee() {
         <div className={styles.marqueeTrack}>
           <div className={styles.marqueeSet}>
             {MARQUEE_TECHNOLOGIES.map((tech) => (
-              <img
+              <TechnologyLogo
                 key={`a-${tech.key}`}
-                className={styles.marqueeIcon}
-                src={techLogoSrc(tech.key)}
+                name={tech.key}
                 alt={tech.name}
-                width={80}
-                height={80}
-                loading="lazy"
-                decoding="async"
+                backdrop="auto"
+                className={`${styles.marqueeIcon} rounded-none border-0 bg-transparent`}
+                fallbackClassName="text-white"
+                imageClassName="size-full"
+                logoColor="auto"
               />
             ))}
           </div>
           <div className={styles.marqueeSet} aria-hidden="true">
             {MARQUEE_TECHNOLOGIES.map((tech) => (
-              <img
+              <TechnologyLogo
                 key={`b-${tech.key}`}
-                className={styles.marqueeIcon}
-                src={techLogoSrc(tech.key)}
-                alt=""
-                width={80}
-                height={80}
-                loading="lazy"
-                decoding="async"
+                name={tech.key}
+                className={`${styles.marqueeIcon} rounded-none border-0 bg-transparent`}
+                backdrop="auto"
+                fallbackClassName="text-white"
+                imageClassName="size-full"
+                logoColor="auto"
               />
             ))}
           </div>

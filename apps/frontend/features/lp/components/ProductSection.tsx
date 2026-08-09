@@ -1,6 +1,8 @@
 import Image from "next/image";
 
-import { PRODUCT_SHOWCASE, techLogoSrc } from "../data/showcase";
+import { TechnologyLogo } from "@/components/tech-stack/TechnologyLogo";
+
+import { PRODUCT_SHOWCASE } from "../data/showcase";
 import styles from "../lp.module.css";
 import { RevealOnScroll } from "./RevealOnScroll";
 
@@ -145,13 +147,14 @@ export function ProductSection() {
               <div className={styles.productStacks}>
                 {product.stacks.map((stack) => (
                   <span key={stack.key} className={styles.productStack}>
-                    <img
-                      src={techLogoSrc(stack.key)}
+                    <TechnologyLogo
+                      name={stack.key}
                       alt=""
-                      width={16}
-                      height={16}
-                      loading="lazy"
-                      decoding="async"
+                      backdrop="auto"
+                      className="size-4 rounded-none border-0 bg-transparent"
+                      fallbackClassName="text-[9px] text-white"
+                      imageClassName="size-full"
+                      logoColor="auto"
                     />
                     {stack.name}
                   </span>

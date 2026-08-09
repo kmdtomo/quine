@@ -1,10 +1,12 @@
+import type { TechnologyKey } from "@data/tech-stack";
+
 export type MarqueeIcon = {
-  key: string;
+  key: TechnologyKey;
   name: string;
 };
 
 export type ProfileTechItem = {
-  key: string;
+  key: TechnologyKey;
   name: string;
   years: number;
 };
@@ -16,7 +18,7 @@ export type ProductMeta = {
   badges: { label: string; icon: "fork" | "team" | "tag" }[];
   links: { label: string; icon: "link" | "github" }[];
   description: string;
-  stacks: { key: string; name: string }[];
+  stacks: { key: TechnologyKey; name: string }[];
 };
 
 export type DiscoveryProduct = {
@@ -25,14 +27,14 @@ export type DiscoveryProduct = {
   tag: string;
   catchphrase: string;
   description: string;
-  stacks: string[];
+  stacks: TechnologyKey[];
   author: { name: string; avatarSrc: string; meta: string };
 };
 
 export type HubData = {
-  centerKey: string;
+  centerKey: TechnologyKey;
   centerName: string;
-  orbitKeys: string[];
+  orbitKeys: TechnologyKey[];
   productCount: number;
   engineerCount: number;
 };
@@ -60,7 +62,7 @@ export const MARQUEE_TECHNOLOGIES: MarqueeIcon[] = [
   { key: "kubernetes", name: "Kubernetes" },
   { key: "vercel", name: "Vercel" },
   { key: "tensorflow", name: "TensorFlow" },
-  { key: "github", name: "GitHub" },
+  { key: "github_api", name: "GitHub" },
   { key: "figma", name: "Figma" },
 ];
 
@@ -119,7 +121,7 @@ export const PRODUCT_SHOWCASE: ProductMeta = {
   ],
 };
 
-export const DISCOVERY_FILTER_CHIPS = [
+export const DISCOVERY_FILTER_CHIPS: MarqueeIcon[] = [
   { key: "react", name: "React" },
   { key: "nextjs", name: "Next.js" },
   { key: "postgresql", name: "PostgreSQL" },
@@ -163,5 +165,3 @@ export const HUB_SHOWCASE: HubData = {
   productCount: 234,
   engineerCount: 89,
 };
-
-export const techLogoSrc = (key: string): string => `/tech_stack_logo/${key}.png`;

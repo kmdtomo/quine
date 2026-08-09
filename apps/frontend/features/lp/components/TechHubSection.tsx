@@ -1,4 +1,6 @@
-import { HUB_SHOWCASE, techLogoSrc } from "../data/showcase";
+import { TechnologyLogo } from "@/components/tech-stack/TechnologyLogo";
+
+import { HUB_SHOWCASE } from "../data/showcase";
 import styles from "../lp.module.css";
 import { RevealOnScroll } from "./RevealOnScroll";
 
@@ -47,23 +49,27 @@ export function TechHubSection() {
                     key={key}
                     className={`${styles.hubOrbit} ${ORBIT_CLASSES[idx]}`}
                   >
-                    <img
-                      src={techLogoSrc(key)}
+                    <TechnologyLogo
+                      name={key}
                       alt=""
-                      width={32}
-                      height={32}
-                      loading="lazy"
-                      decoding="async"
+                      backdrop="auto"
+                      className="size-8 rounded-none border-0 bg-transparent"
+                      fallbackClassName="text-white"
+                      imageClassName="size-full"
+                      logoColor="auto"
                     />
                   </span>
                 ))}
 
                 <div className={styles.hubCore}>
-                  <img
-                    src={techLogoSrc(hub.centerKey)}
+                  <TechnologyLogo
+                    name={hub.centerKey}
                     alt={hub.centerName}
-                    width={64}
-                    height={64}
+                    backdrop="auto"
+                    className="size-16 rounded-none border-0 bg-transparent"
+                    fallbackClassName="text-xl text-white"
+                    imageClassName="size-full"
+                    logoColor="auto"
                   />
                 </div>
               </div>
