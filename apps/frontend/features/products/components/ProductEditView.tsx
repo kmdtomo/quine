@@ -23,20 +23,16 @@ export async function ProductEditView(props: ProductEditViewProps) {
   }
 
   const productArgs = props.mode === "create" ? {} : { productId: props.productId };
-  const productAiArgs =
-    props.mode === "create"
-      ? { draftKey: props.draftKey }
-      : { productId: props.productId };
-  const [preloadedProduct, preloadedProductAiState] = await Promise.all([
-    preloadQuery(api.products.getForEdit, productArgs, { token }),
-    preloadQuery(api.productAi.getEditorState, productAiArgs, { token }),
-  ]);
+  const preloadedProduct = await preloadQuery(
+    api.products.getForEdit,
+    productArgs,
+    { token },
+  );
 
   return (
     <ProductEditContent
       draftKey={props.mode === "create" ? props.draftKey : undefined}
       preloadedProduct={preloadedProduct}
-      preloadedProductAiState={preloadedProductAiState}
     />
   );
 }

@@ -8,7 +8,7 @@ import type { UsersListItem } from "./users-types";
 
 const DEFAULT_BANNER_IMAGE =
   "/background/drew-beamer-pek8uLQauMk-unsplash.jpg";
-const VISIBLE_TECHNOLOGY_COUNT = 5;
+const VISIBLE_TECHNOLOGY_COUNT = 8;
 
 type UserCardProps = {
   user: UsersListItem;
@@ -103,14 +103,14 @@ export function UserCard({ user, onNavigate }: UserCardProps) {
 
         <div className="mb-3 h-px bg-[#444]" />
 
-        <div className="flex flex-nowrap items-center gap-1.5 overflow-hidden">
+        <div className="flex flex-nowrap items-center gap-0.5 overflow-hidden">
           {visibleTechnologies.length > 0 ? (
             visibleTechnologies.map((technology) => (
               <TechnologyLogo
                 key={technology.technologyKey}
                 name={technology.name}
-                className="size-[22px] rounded-lg border-0"
-                fallbackClassName="text-[9px]"
+                className="size-[22px] rounded-lg border-0 bg-transparent"
+                fallbackClassName="text-[9px] text-white"
                 imageClassName="size-[78%]"
               />
             ))

@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import { CheckIcon, SearchIcon, XIcon } from "lucide-react";
+import { CheckIcon, SearchIcon } from "lucide-react";
 
 import {
   allTechnologies,
@@ -12,33 +12,39 @@ import {
 } from "@data/tech-stack";
 
 import { TechnologyLogo } from "@/components/tech-stack/TechnologyLogo";
-import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 import {
   PRESENCE_FADE_MOTION,
   PRESENCE_ZOOM_MOTION,
 } from "@/lib/motion/presence";
 import { cn } from "@/lib/utils";
 
-type UsersTechFilterDialogProps = {
+import { FilterSearchInput } from "./ListFilterControls";
+
+type TechnologyFilterDialogProps = {
+  description: string;
   onApply: (technologyKeys: TechnologyKey[]) => void;
   onClose: () => void;
   selectedTechnologyKeys: readonly TechnologyKey[];
+  title: string;
 };
 
 const DEFAULT_CATEGORY_KEY: TechnologyCategoryKey = "languages";
 
-export function UsersTechFilterDialog({
+export function TechnologyFilterDialog({
+  description,
   onApply,
   onClose,
   selectedTechnologyKeys,
-}: UsersTechFilterDialogProps) {
+  title,
+}: TechnologyFilterDialogProps) {
+  const titleId = useId();
+  const descriptionId = useId();
   const [draftKeys, setDraftKeys] = useState<TechnologyKey[]>([
     ...selectedTechnologyKeys,
   ]);
   const [activeCategoryKey, setActiveCategoryKey] =
     useState<TechnologyCategoryKey>(DEFAULT_CATEGORY_KEY);
   const [search, setSearch] = useState("");
-  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const selectedSet = useMemo(() => new Set(draftKeys), [draftKeys]);
   const normalizedSearch = search.trim().toLowerCase();
   const visibleTechnologies = useMemo(() => {
@@ -60,15 +66,6 @@ export function UsersTechFilterDialog({
     techStackCategories.find(
       (category) => category.key === activeCategoryKey,
     )?.name ?? "Technologies";
-
-  useKeyboardShortcut({
-    key: "k",
-    metaOrControl: true,
-    onTrigger: () => {
-      searchInputRef.current?.focus();
-      searchInputRef.current?.select();
-    },
-  });
 
   function toggleTechnology(technologyKey: TechnologyKey) {
     setDraftKeys((current) =>
@@ -95,56 +92,33 @@ export function UsersTechFilterDialog({
           )}
         />
         <Dialog.Popup
-          aria-describedby="users-tech-filter-description"
-          aria-labelledby="users-tech-filter-title"
+          aria-describedby={descriptionId}
+          aria-labelledby={titleId}
           className={cn(
             "fixed top-1/2 left-1/2 z-[81] flex h-[min(760px,90vh)] w-[min(1040px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border border-[#2A2A2A] bg-[#1A1A1A] text-white shadow-[0_8px_24px_rgba(0,0,0,0.4),0_4px_8px_rgba(0,0,0,0.2)] outline-none duration-150",
             PRESENCE_FADE_MOTION,
             PRESENCE_ZOOM_MOTION,
           )}
         >
-          <Dialog.Title id="users-tech-filter-title" className="sr-only">
-            Filter engineers by tech stack
+          <Dialog.Title id={titleId} className="sr-only">
+            {title}
           </Dialog.Title>
-          <Dialog.Description
-            id="users-tech-filter-description"
-            className="sr-only"
-          >
-            Select every technology that an engineer must use.
+          <Dialog.Description id={descriptionId} className="sr-only">
+            {description}
           </Dialog.Description>
 
           <div className="flex min-h-0 flex-1 flex-col">
             <div className="flex items-center gap-3 border-b border-white/[0.05] px-5 py-4">
-              <label className="relative min-w-0 flex-1">
-                <span className="sr-only">Search technologies</span>
-                <SearchIcon
-                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#999]"
-                  aria-hidden="true"
-                />
-                <input
-                  ref={searchInputRef}
-                  type="text"
-                  className="h-10 w-full rounded-lg border border-white/[0.06] bg-black/30 pr-10 pl-10 text-sm text-white outline-none transition placeholder:text-[#999] focus:border-primary/40 focus:bg-black/45 focus:ring-3 focus:ring-primary/10"
-                  autoComplete="off"
-                  placeholder="Search technologies..."
-                  spellCheck={false}
-                  value={search}
-                  onChange={(event) => setSearch(event.currentTarget.value)}
-                />
-                {search.length > 0 ? (
-                  <button
-                    type="button"
-                    className="absolute top-1/2 right-2 grid size-6 -translate-y-1/2 place-items-center rounded-full text-[#999] transition hover:bg-white/[0.08] hover:text-white"
-                    aria-label="Clear technology search"
-                    onClick={() => {
-                      setSearch("");
-                      searchInputRef.current?.focus();
-                    }}
-                  >
-                    <XIcon className="size-3" aria-hidden="true" />
-                  </button>
-                ) : null}
-              </label>
+              <FilterSearchInput
+                ariaLabel="Search technologies"
+                className="min-w-0"
+                clearAriaLabel="Clear technology search"
+                inputClassName="border-white/[0.06]"
+                placeholder="Search technologies..."
+                shortcut
+                value={search}
+                onValueChange={setSearch}
+              />
             </div>
 
             <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[220px_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]">

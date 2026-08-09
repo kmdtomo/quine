@@ -1,11 +1,10 @@
 "use client";
 
-import { useRef } from "react";
-import { ListFilterIcon, SearchIcon, XIcon } from "lucide-react";
+import { ListFilterIcon } from "lucide-react";
 
 import type { TechnologyCategory } from "@data/tech-stack";
 
-import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
+import { FilterSearchInput } from "@/components/controls/ListFilterControls";
 import { cn } from "@/lib/utils";
 
 import type {
@@ -26,7 +25,6 @@ type TechStackBrowsePanelProps = {
   filterMode: FilterMode;
   groupedSelected: SelectedTechnologyGroup[];
   onCategoryChange: (categoryKey: string) => void;
-  onClearSearch: () => void;
   onFilterModeChange: (mode: FilterMode) => void;
   onRemoveTechnology: (technologyKey: string) => void;
   onReorderTechnologies: (technologyKeys: string[]) => void;
@@ -48,7 +46,6 @@ export function TechStackBrowsePanel({
   filterMode,
   groupedSelected,
   onCategoryChange,
-  onClearSearch,
   onFilterModeChange,
   onRemoveTechnology,
   onReorderTechnologies,
@@ -63,46 +60,19 @@ export function TechStackBrowsePanel({
 }: TechStackBrowsePanelProps) {
   const sortMode =
     showFilterControls && filterMode === "selected" && search.length === 0;
-  const searchInputRef = useRef<HTMLInputElement | null>(null);
-
-  useKeyboardShortcut({
-    key: "k",
-    metaOrControl: true,
-    onTrigger: () => searchInputRef.current?.focus(),
-  });
 
   return (
     <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-white/[0.06] bg-[linear-gradient(180deg,rgba(39,39,39,0.6),rgba(33,33,33,0.6))] backdrop-blur-[20px]">
       <div className="flex items-center gap-3 border-b border-white/[0.05] px-5 py-4 max-md:flex-col max-md:items-stretch">
-        <div className="relative min-w-0 flex-1">
-          <SearchIcon
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#999] transition"
-            aria-hidden="true"
-          />
-          <input
-            ref={searchInputRef}
-            value={search}
-            onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="Search 140+ technologies..."
-            autoComplete="off"
-            spellCheck={false}
-            className="h-10 w-full rounded-lg border border-white/[0.06] bg-black/30 pr-20 pl-10 text-sm text-white outline-none transition placeholder:text-[#999] focus:border-primary/40 focus:bg-black/45 focus:ring-3 focus:ring-primary/10"
-          />
-          {search.length > 0 ? (
-            <button
-              type="button"
-              className="absolute top-1/2 right-2 grid size-6 -translate-y-1/2 place-items-center rounded-full text-[#999] transition hover:bg-white/[0.08] hover:text-white"
-              aria-label="Clear search"
-              onClick={onClearSearch}
-            >
-              <XIcon className="size-3" aria-hidden="true" />
-            </button>
-          ) : (
-            <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded-md border border-white/[0.08] bg-white/[0.05] px-2 py-1 font-mono text-[10px] text-[#999]">
-              ⌘ K
-            </span>
-          )}
-        </div>
+        <FilterSearchInput
+          ariaLabel="Search technologies"
+          className="min-w-0"
+          inputClassName="border-white/[0.06]"
+          placeholder="Search 140+ technologies..."
+          shortcut
+          value={search}
+          onValueChange={onSearchChange}
+        />
 
         {showFilterControls ? (
           <div

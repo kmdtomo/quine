@@ -1,7 +1,7 @@
 "use client";
 
 import type { MouseEvent } from "react";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { useConvexAuth } from "@convex-dev/auth/react";
 import { api } from "@convex/_generated/api";
@@ -14,13 +14,12 @@ import {
 } from "@data/tech-stack";
 
 import { AppHeader } from "@/components/app/AppHeader";
+import { TechnologyFilterDialog } from "@/components/controls/TechnologyFilterDialog";
 import { SigninModal } from "@/features/auth/components/SigninModal";
-import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 
 import { UsersFilterSection } from "./UsersFilterSection";
 import { UsersGridSection } from "./UsersGridSection";
 import { UsersHeroSection } from "./UsersHeroSection";
-import { UsersTechFilterDialog } from "./UsersTechFilterDialog";
 
 const ALL_ROLES = "all";
 
@@ -40,7 +39,6 @@ export function UsersContent({ preloadedUsers }: UsersContentProps) {
   const [signinProfileHref, setSigninProfileHref] = useState<string | null>(
     null,
   );
-  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const normalizedSearch = search.trim().toLowerCase();
   const roleOptions = useMemo(() => {
     const profileRoleSet = new Set<string>(profileRoles);
@@ -104,26 +102,6 @@ export function UsersContent({ preloadedUsers }: UsersContentProps) {
     role !== ALL_ROLES ||
     selectedTechnologyKeys.length > 0;
 
-  useKeyboardShortcut({
-    enabled: !technologyDialogOpen,
-    key: "k",
-    metaOrControl: true,
-    onTrigger: () => {
-      searchInputRef.current?.focus();
-      searchInputRef.current?.select();
-    },
-  });
-  useKeyboardShortcut({
-    enabled: !technologyDialogOpen,
-    key: "Escape",
-    onTrigger: () => {
-      if (document.activeElement === searchInputRef.current) {
-        searchInputRef.current?.blur();
-      }
-    },
-    preventDefault: false,
-  });
-
   function clearFilters() {
     setSearch("");
     setRole(ALL_ROLES);
@@ -162,7 +140,7 @@ export function UsersContent({ preloadedUsers }: UsersContentProps) {
             role={role}
             roleOptions={roleOptions}
             search={search}
-            searchInputRef={searchInputRef}
+            searchShortcutEnabled={!technologyDialogOpen}
             selectedTechnologies={selectedTechnologies}
             onClearFilters={clearFilters}
             onOpenTechnologyDialog={() => setTechnologyDialogOpen(true)}
@@ -179,8 +157,10 @@ export function UsersContent({ preloadedUsers }: UsersContentProps) {
       </main>
 
       {technologyDialogOpen ? (
-        <UsersTechFilterDialog
+        <TechnologyFilterDialog
+          description="Select every technology that an engineer must use."
           selectedTechnologyKeys={selectedTechnologyKeys}
+          title="Filter engineers by tech stack"
           onApply={setSelectedTechnologyKeys}
           onClose={() => setTechnologyDialogOpen(false)}
         />

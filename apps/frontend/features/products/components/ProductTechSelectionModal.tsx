@@ -155,7 +155,6 @@ export function ProductTechSelectionModal({
             filterMode={filterMode}
             groupedSelected={groupedSelected}
             onCategoryChange={handleCategoryChange}
-            onClearSearch={() => setSearch("")}
             onFilterModeChange={handleFilterModeChange}
             onRemoveTechnology={handleRemoveTechnology}
             onReorderTechnologies={onApply}

@@ -391,10 +391,6 @@ export function TechStackEditContent({
     }
   };
 
-  const handleClearSearch = () => {
-    setSearch("");
-  };
-
   const handleFilterModeChange = (mode: FilterMode) => {
     setSearch("");
     setFilterMode(mode);
@@ -585,7 +581,6 @@ export function TechStackEditContent({
               filterMode={filterMode}
               groupedSelected={groupedSelected}
               onCategoryChange={handleCategoryChange}
-              onClearSearch={handleClearSearch}
               onFilterModeChange={handleFilterModeChange}
               onRemoveTechnology={(technologyKey) =>
                 void handleRemoveTechnology(technologyKey)

@@ -22,6 +22,7 @@ type DropdownMultiSelectProps = {
   contentClassName?: string;
   disabled?: boolean;
   itemClassName?: string;
+  leadingIcon?: ReactNode;
   onValueChange: (value: string[]) => void;
   options: readonly DropdownMultiSelectOption[];
   placeholder?: string;
@@ -36,6 +37,7 @@ export function DropdownMultiSelect({
   contentClassName,
   disabled = false,
   itemClassName,
+  leadingIcon,
   onValueChange,
   options,
   placeholder = "Select",
@@ -68,7 +70,12 @@ export function DropdownMultiSelect({
           )}
           disabled={disabled}
         >
-          <span className={cn("min-w-0 truncate text-left", valueClassName)}>
+          {leadingIcon ? (
+            <span className="grid size-4 shrink-0 place-items-center" aria-hidden="true">
+              {leadingIcon}
+            </span>
+          ) : null}
+          <span className={cn("min-w-0 flex-1 truncate text-left", valueClassName)}>
             {selectedLabels.length === 0 ? (
               placeholder
             ) : selectedLabels.length === 1 ? (

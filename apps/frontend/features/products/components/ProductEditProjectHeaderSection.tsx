@@ -1,13 +1,6 @@
 import type { ChangeEvent } from "react";
 import { UploadIcon, XIcon } from "lucide-react";
 
-import { cn } from "@/lib/utils";
-
-import {
-  fieldClass,
-  fieldFrameClass,
-} from "./ProductEditPrimitives";
-
 type ProductEditProjectHeaderSectionProps = {
   logo: string | undefined;
   name: string;
@@ -56,11 +49,11 @@ export function ProductEditProjectHeaderSection({
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <label className={fieldFrameClass}>
+        <label className="block">
           <span className="sr-only">Project Title</span>
           <input
             type="text"
-            className={cn(fieldClass, "px-4 py-3 text-2xl font-bold")}
+            className="w-full border-b border-transparent bg-transparent px-0 py-2 text-[32px] leading-tight font-bold text-white outline-none transition-colors placeholder:text-[#7A7A7A] hover:border-white/10 focus:border-[#07DE81]"
             placeholder="Project Title"
             maxLength={80}
             required
@@ -68,12 +61,12 @@ export function ProductEditProjectHeaderSection({
             onChange={(event) => onNameChange(event.currentTarget.value)}
           />
         </label>
-        <label className={fieldFrameClass}>
+        <label className="block">
           <span className="sr-only">Product tagline</span>
           <input
             type="text"
-            className={fieldClass}
-            placeholder="A short catchphrase that describes your product"
+            className="w-full border-b border-transparent bg-transparent px-0 py-2 text-base text-[#B8B8B8] outline-none transition-colors placeholder:text-[#666666] hover:border-white/10 focus:border-[#07DE81]"
+            placeholder="catchphrase"
             maxLength={140}
             required
             value={tagline}
