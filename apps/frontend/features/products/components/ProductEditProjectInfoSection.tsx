@@ -41,7 +41,7 @@ const ROLE_DROPDOWN_OPTIONS = [
 ];
 
 const dropdownTriggerClass =
-  "min-w-0 rounded-[8px] border-[#2A2A2A] bg-[#0D0D0D] px-3 text-[13px] text-[#E0E0E0] shadow-none transition hover:border-white/20 hover:bg-[#111111] focus-visible:border-white/35 focus-visible:ring-white/10 data-[size=default]:h-10 [&_svg]:size-4 [&_svg]:text-[#D0D0D0]";
+  "h-10 min-w-0 rounded-[8px] border-[#2A2A2A] bg-[#0D0D0D] px-3 text-[13px] text-[#E0E0E0] shadow-none transition hover:border-white/20 hover:bg-[#111111] focus-visible:border-white/35 focus-visible:ring-white/10 data-[size=default]:h-10 [&_svg]:size-4 [&_svg]:text-[#D0D0D0]";
 
 export function ProductEditProjectInfoSection({
   githubUrl,

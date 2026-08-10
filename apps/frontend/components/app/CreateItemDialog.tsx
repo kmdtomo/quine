@@ -69,7 +69,7 @@ export function CreateItemDialog({
                 description="Add or edit your tech stack"
                 href={techStackHref}
                 imageAlt="TechStack"
-                imageSrc="/lp/tech_stack_bg.jpg"
+                imageSrc="/lp/create-item-tech-stack-v3.webp"
                 title="TechStack"
                 tone="left"
                 onNavigate={() => onOpenChange(false)}
@@ -78,7 +78,7 @@ export function CreateItemDialog({
                 description="Create or edit your products"
                 href={productHref}
                 imageAlt="Product"
-                imageSrc="/profile/banner-aurora.jpg"
+                imageSrc="/lp/create-item-product-circuit-plane-c.webp"
                 title="Product"
                 tone="right"
                 onNavigate={() => onOpenChange(false)}

@@ -39,7 +39,11 @@ type CodeToolbarState = {
 
 const TOOLBAR_VIEWPORT_PADDING = 12;
 
-export function ProductContentCodeBlockPlugin() {
+export function ProductContentCodeBlockPlugin({
+  readOnly = false,
+}: {
+  readOnly?: boolean;
+}) {
   const [editor] = useLexicalComposerContext();
   const toolbarRef = useRef<HTMLDivElement>(null);
   const copyResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -49,6 +53,11 @@ export function ProductContentCodeBlockPlugin() {
     useState<ProductContentCodeCopyState>("idle");
 
   const updateToolbar = useCallback(() => {
+    if (readOnly) {
+      setToolbar(null);
+      return;
+    }
+
     const nextToolbar = editor.getEditorState().read(() => {
       const selection = $getSelection();
       if (!$isRangeSelection(selection)) {
@@ -92,7 +101,7 @@ export function ProductContentCodeBlockPlugin() {
     if (!languageMenuOpen) {
       setToolbar(null);
     }
-  }, [editor, languageMenuOpen]);
+  }, [editor, languageMenuOpen, readOnly]);
 
   useEffect(() => {
     const tokenizer = {
@@ -179,7 +188,7 @@ export function ProductContentCodeBlockPlugin() {
     };
   }, []);
 
-  if (toolbar === null) {
+  if (readOnly || toolbar === null) {
     return null;
   }
 

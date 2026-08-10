@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { PlusIcon } from "lucide-react";
 
 import { getProductHref } from "../profile-links";
 import type { ProfileProduct } from "../profile-types";
@@ -72,7 +71,11 @@ export function ProfileProductsSection({
         ) : (
           <EmptyState
             actionLabel="Create"
-            icon={<PlusIcon className="size-7" aria-hidden="true" />}
+            actionLeading={
+              <span className="text-base leading-none" aria-hidden="true">
+                +
+              </span>
+            }
             onAction={onCreate}
             title="No products yet"
           />

@@ -21,6 +21,8 @@ import {
   type EditorState,
 } from "lexical";
 
+import { cn } from "@/lib/utils";
+
 import {
   productContentEditorNodes,
   productContentEditorTheme,
@@ -33,13 +35,21 @@ import { ProductContentEnterBehavior } from "./ProductContentEnterBehavior";
 import { ProductContentInlineToolbar } from "./ProductContentInlineToolbar";
 import { ProductContentSlashMenu } from "./ProductContentSlashMenu";
 
-type ProductContentEditorProps = {
-  onChange: (value: string) => void;
-  value: string;
-};
+type ProductContentEditorProps =
+  | {
+      onChange: (value: string) => void;
+      readOnly?: false;
+      value: string;
+    }
+  | {
+      onChange?: never;
+      readOnly: true;
+      value: string;
+    };
 
 export function ProductContentEditor({
   onChange,
+  readOnly = false,
   value,
 }: ProductContentEditorProps) {
   const [initialValue] = useState(value);
@@ -58,30 +68,45 @@ export function ProductContentEditor({
 
         $getRoot().append($createParagraphNode());
       },
-      namespace: "QuineProductContentEditor",
+      editable: !readOnly,
+      namespace: readOnly
+        ? "QuineProductContentDisplay"
+        : "QuineProductContentEditor",
       nodes: productContentEditorNodes,
       onError: (error: Error) => {
         throw error;
       },
       theme: productContentEditorTheme,
     }),
-    [initialValue],
+    [initialValue, readOnly],
   );
 
   return (
     <LexicalComposer initialConfig={initialConfig}>
-      <ProductContentEditorShell value={value} onChange={onChange} />
+      <ProductContentEditorShell
+        value={value}
+        onChange={onChange}
+        readOnly={readOnly}
+      />
     </LexicalComposer>
   );
 }
 
 function ProductContentEditorShell({
   onChange,
+  readOnly,
   value,
-}: ProductContentEditorProps) {
+}: {
+  onChange: ((value: string) => void) | undefined;
+  readOnly: boolean;
+  value: string;
+}) {
   const [anchorElement, setAnchorElement] = useState<HTMLDivElement | null>(null);
   const handleChange = useCallback(
     (editorState: EditorState) => {
+      if (onChange === undefined) {
+        return;
+      }
       const markdown = editorState.read(() =>
         $convertToMarkdownString(
           productContentMarkdownTransformers,
@@ -98,7 +123,12 @@ function ProductContentEditorShell({
   );
 
   return (
-    <div className="rounded-xl border border-white/[0.08] bg-[#111111] transition-colors focus-within:border-white/[0.16]">
+    <div
+      className={cn(
+        "rounded-xl border border-white/[0.08] bg-[#111111] transition-colors",
+        !readOnly && "focus-within:border-white/[0.16]",
+      )}
+    >
       <div
         ref={setAnchorElement}
         className="relative min-h-[480px] overflow-visible"
@@ -108,30 +138,42 @@ function ProductContentEditorShell({
             contentEditable={
               <ContentEditable
                 aria-label="Product content"
-                className="min-h-[410px] outline-none caret-white selection:bg-[#39D98A]/30"
+                aria-readonly={readOnly}
+                className={cn(
+                  "min-h-[410px] outline-none selection:bg-[#39D98A]/30",
+                  readOnly ? "caret-transparent" : "caret-white",
+                )}
               />
             }
             placeholder={
               <div className="pointer-events-none absolute top-9 right-8 left-8 text-[16px] leading-6 text-[#5C5C5C] max-sm:right-5 max-sm:left-5">
-                Type to write, or press / for blocks
+                {readOnly
+                  ? "No content yet"
+                  : "Type to write, or press / for blocks"}
               </div>
             }
             ErrorBoundary={LexicalErrorBoundary}
           />
         </div>
 
-        <HistoryPlugin />
         <LinkPlugin />
         <ListPlugin />
-        <MarkdownShortcutPlugin transformers={productContentMarkdownTransformers} />
-        <ProductContentCodeBlockPlugin />
-        <ProductContentMarkdownSyncPlugin onChange={handleChange} />
-        <ProductContentEmptyParagraphHint />
-        <ProductContentEnterBehavior />
-        <ProductContentInlineToolbar />
-        <ProductContentSlashMenu />
-        {anchorElement !== null ? (
-          <ProductContentBlockControls anchorElement={anchorElement} />
+        <ProductContentCodeBlockPlugin readOnly={readOnly} />
+        {!readOnly && onChange !== undefined ? (
+          <>
+            <HistoryPlugin />
+            <MarkdownShortcutPlugin
+              transformers={productContentMarkdownTransformers}
+            />
+            <ProductContentMarkdownSyncPlugin onChange={handleChange} />
+            <ProductContentEmptyParagraphHint />
+            <ProductContentEnterBehavior />
+            <ProductContentInlineToolbar />
+            <ProductContentSlashMenu />
+            {anchorElement !== null ? (
+              <ProductContentBlockControls anchorElement={anchorElement} />
+            ) : null}
+          </>
         ) : null}
       </div>
     </div>

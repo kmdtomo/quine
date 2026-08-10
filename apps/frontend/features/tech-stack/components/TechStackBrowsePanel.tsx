@@ -58,67 +58,68 @@ export function TechStackBrowsePanel({
   showFilterControls = true,
   technologies,
 }: TechStackBrowsePanelProps) {
-  const sortMode =
-    showFilterControls && filterMode === "selected" && search.length === 0;
+  const sortMode = filterMode === "selected" && search.length === 0;
 
   return (
     <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-white/[0.06] bg-[linear-gradient(180deg,rgba(39,39,39,0.6),rgba(33,33,33,0.6))] backdrop-blur-[20px]">
-      <div className="flex items-center gap-3 border-b border-white/[0.05] px-5 py-4 max-md:flex-col max-md:items-stretch">
-        <FilterSearchInput
-          ariaLabel="Search technologies"
-          className="min-w-0"
-          inputClassName="border-white/[0.06]"
-          placeholder="Search 140+ technologies..."
-          shortcut
-          value={search}
-          onValueChange={onSearchChange}
-        />
+      {sortMode ? null : (
+        <div className="flex items-center gap-3 border-b border-white/[0.05] px-5 py-4 max-md:flex-col max-md:items-stretch">
+          <FilterSearchInput
+            ariaLabel="Search technologies"
+            className="min-w-0"
+            inputClassName="border-white/[0.06]"
+            placeholder="Search 140+ technologies..."
+            shortcut
+            value={search}
+            onValueChange={onSearchChange}
+          />
 
-        {showFilterControls ? (
-          <div
-            className="flex shrink-0 gap-0.5 rounded-full border border-white/[0.06] bg-black/30 p-[3px]"
-            role="tablist"
-            aria-label="Filter"
-          >
-            <button
-              type="button"
-              className={cn(
-                "inline-flex items-center rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap text-[#999] transition hover:text-[#D0D0D0]",
-                filterMode === "all" &&
-                  "bg-white/[0.08] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06),0_1px_2px_rgba(0,0,0,0.2)]",
-              )}
-              role="tab"
-              aria-selected={filterMode === "all"}
-              onClick={() => onFilterModeChange("all")}
+          {showFilterControls ? (
+            <div
+              className="flex shrink-0 gap-0.5 rounded-full border border-white/[0.06] bg-black/30 p-[3px]"
+              role="tablist"
+              aria-label="Filter"
             >
-              All
-            </button>
-            <button
-              type="button"
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap text-[#999] transition hover:text-[#D0D0D0]",
-                filterMode === "selected" &&
-                  "bg-white/[0.08] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06),0_1px_2px_rgba(0,0,0,0.2)]",
-              )}
-              role="tab"
-              aria-selected={filterMode === "selected"}
-              onClick={() => onFilterModeChange("selected")}
-            >
-              <ListFilterIcon
+              <button
+                type="button"
                 className={cn(
-                  "size-[13px] opacity-70",
-                  filterMode === "selected" && "text-primary opacity-100",
+                  "inline-flex items-center rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap text-[#999] transition hover:text-[#D0D0D0]",
+                  filterMode === "all" &&
+                    "bg-white/[0.08] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06),0_1px_2px_rgba(0,0,0,0.2)]",
                 )}
-                aria-hidden="true"
-              />
-              Selected & Sort
-              <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary/15 px-1.5 text-[10px] font-bold text-primary tabular-nums">
-                {selectedTechnologies.length}
-              </span>
-            </button>
-          </div>
-        ) : null}
-      </div>
+                role="tab"
+                aria-selected={filterMode === "all"}
+                onClick={() => onFilterModeChange("all")}
+              >
+                All
+              </button>
+              <button
+                type="button"
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap text-[#999] transition hover:text-[#D0D0D0]",
+                  filterMode === "selected" &&
+                    "bg-white/[0.08] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06),0_1px_2px_rgba(0,0,0,0.2)]",
+                )}
+                role="tab"
+                aria-selected={filterMode === "selected"}
+                onClick={() => onFilterModeChange("selected")}
+              >
+                <ListFilterIcon
+                  className={cn(
+                    "size-[13px] opacity-70",
+                    filterMode === "selected" && "text-primary opacity-100",
+                  )}
+                  aria-hidden="true"
+                />
+                Selected & Sort
+                <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary/15 px-1.5 text-[10px] font-bold text-primary tabular-nums">
+                  {selectedTechnologies.length}
+                </span>
+              </button>
+            </div>
+          ) : null}
+        </div>
+      )}
 
       <div
         className={cn(

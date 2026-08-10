@@ -336,7 +336,7 @@ export function ProfileIdentitySection({
               <textarea
                 value={bio}
                 onChange={(event) => onBioChange(event.currentTarget.value)}
-                className="min-h-16 flex-1 resize-none rounded-none border-0 bg-transparent p-0 text-xs leading-[1.6] text-[#D0D0D0] outline-none placeholder:text-[#D0D0D0]"
+                className="field-sizing-content min-h-16 min-w-0 flex-1 resize-none overflow-hidden rounded-none border-0 bg-transparent p-0 text-xs leading-[1.6] text-[#D0D0D0] outline-none placeholder:text-[#D0D0D0]"
                 maxLength={120}
                 placeholder="自己紹介を入力"
               />

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 
+import { useConvexAuth } from "@convex-dev/auth/react";
 import { api } from "@convex/_generated/api";
 import {
   useAction,
@@ -15,6 +16,8 @@ import {
 } from "convex/react";
 
 import { techStackCategories } from "@data/tech-stack";
+
+import { getViewerHomeHref } from "@/lib/viewer-home-route";
 
 import { ProductEditHeader } from "./ProductEditHeader";
 import { ProductEditFormSection } from "./ProductEditFormSection";
@@ -45,6 +48,7 @@ export function ProductEditContent({
   preloadedProduct,
 }: ProductEditContentProps) {
   const router = useRouter();
+  const { isAuthenticated, isLoading: authLoading } = useConvexAuth();
   const editData = usePreloadedQuery(preloadedProduct);
   const listProductRepositories = useAction(api.githubAction.listProductRepositories);
   const importProductRepository = useAction(api.githubAction.importProductRepository);
@@ -201,6 +205,10 @@ export function ProductEditContent({
   }
 
   const viewerUsername = editData.viewer.username;
+  const viewerHomeHref = getViewerHomeHref({
+    isAuthenticated: isAuthenticated && !authLoading,
+    username: viewerUsername,
+  });
   const newProductHref =
     draftKey === undefined
       ? "/products/new"
@@ -354,7 +362,7 @@ export function ProductEditContent({
         isEditing={product !== null}
         isPublic={isPublic}
         saving={editorSaving}
-        onBack={() => router.back()}
+        onBack={() => router.push(viewerHomeHref)}
         onPublicChange={(value) =>
           setValue("isPublic", value, {
             shouldDirty: true,

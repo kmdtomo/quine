@@ -1,6 +1,9 @@
 import { TechnologyLogo } from "@/components/tech-stack/TechnologyLogo";
 
-import { HUB_SHOWCASE } from "../data/showcase";
+import {
+  HUB_SHOWCASE,
+  type HubOrbitEmphasis,
+} from "../data/showcase";
 import styles from "../lp.module.css";
 import { RevealOnScroll } from "./RevealOnScroll";
 
@@ -11,7 +14,17 @@ const ORBIT_CLASSES = [
   styles.hubOrbit4,
   styles.hubOrbit5,
   styles.hubOrbit6,
+  styles.hubOrbit7,
+  styles.hubOrbit8,
+  styles.hubOrbit9,
+  styles.hubOrbit10,
 ];
+
+const ORBIT_EMPHASIS_CLASSES: Record<HubOrbitEmphasis, string> = {
+  strong: styles.hubOrbitStrong,
+  medium: styles.hubOrbitMedium,
+  soft: styles.hubOrbitSoft,
+};
 
 export function TechHubSection() {
   const hub = HUB_SHOWCASE;
@@ -44,16 +57,16 @@ export function TechHubSection() {
           <RevealOnScroll variant="right">
             <div className={styles.hub}>
               <div className={styles.hubHalo}>
-                {hub.orbitKeys.slice(0, 6).map((key, idx) => (
+                {hub.orbitItems.slice(0, 10).map((item, idx) => (
                   <span
-                    key={key}
-                    className={`${styles.hubOrbit} ${ORBIT_CLASSES[idx]}`}
+                    key={item.key}
+                    className={`${styles.hubOrbit} ${ORBIT_CLASSES[idx]} ${ORBIT_EMPHASIS_CLASSES[item.emphasis]}`}
                   >
                     <TechnologyLogo
-                      name={key}
+                      name={item.key}
                       alt=""
                       backdrop="auto"
-                      className="size-8 rounded-none border-0 bg-transparent"
+                      className={`${styles.hubOrbitLogo} rounded-none border-0 bg-transparent`}
                       fallbackClassName="text-white"
                       imageClassName="size-full"
                       logoColor="auto"
@@ -64,26 +77,25 @@ export function TechHubSection() {
                 <div className={styles.hubCore}>
                   <TechnologyLogo
                     name={hub.centerKey}
-                    alt={hub.centerName}
+                    alt=""
                     backdrop="auto"
-                    className="size-16 rounded-none border-0 bg-transparent"
+                    className={`${styles.hubCoreLogo} rounded-none border-0 bg-transparent`}
                     fallbackClassName="text-xl text-white"
                     imageClassName="size-full"
                     logoColor="auto"
                   />
-                </div>
-              </div>
-
-              <div className={styles.hubCaption}>
-                <div className={styles.hubName}>{hub.centerName}</div>
-                <div className={styles.hubMeta}>
-                  <span>
-                    <strong>{hub.productCount}</strong> products
-                  </span>
-                  <span className={styles.hubMetaSep} />
-                  <span>
-                    <strong>{hub.engineerCount}</strong> engineers
-                  </span>
+                  <div className={styles.hubName}>{hub.centerName}</div>
+                  <div className={styles.hubMeta}>
+                    <span className={styles.hubMetric}>
+                      <strong>{hub.productCount}</strong>
+                      <span>products</span>
+                    </span>
+                    <span className={styles.hubMetaSep} />
+                    <span className={styles.hubMetric}>
+                      <strong>{hub.engineerCount}</strong>
+                      <span>engineers</span>
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>

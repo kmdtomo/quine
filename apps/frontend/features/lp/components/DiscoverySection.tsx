@@ -1,4 +1,9 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+
+import { useReducedMotion } from "motion/react";
 
 import { TechnologyLogo } from "@/components/tech-stack/TechnologyLogo";
 
@@ -38,10 +43,38 @@ const CloseIcon = () => (
 );
 
 export function DiscoverySection() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [isSequenceActive, setIsSequenceActive] = useState(false);
+  const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || reducedMotion === true) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setIsSequenceActive(true);
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: "0px 0px -12% 0px", threshold: 0.45 },
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [reducedMotion]);
+
+  const sequenceActive = isSequenceActive || reducedMotion === true;
+
   return (
     <section
+      ref={sectionRef}
       id="discovery"
       className={`${styles.section} ${styles.feature}`}
+      data-discovery-active={sequenceActive ? "true" : "false"}
     >
       <div className={`${styles.featureInner} ${styles.featureStack}`}>
         <div className={`${styles.featureCopy} ${styles.featureCopyCenter}`}>
@@ -66,40 +99,46 @@ export function DiscoverySection() {
 
         <div className={`${styles.featureVisual} ${styles.featureVisualWide}`}>
           <div className={styles.discovery}>
-            <RevealOnScroll>
-              <div className={styles.discoveryBar}>
-                <div className={styles.discoverySearch}>
-                  <SearchIcon />
-                  <span>Search products</span>
-                </div>
-                <div className={styles.discoveryChips}>
-                  {DISCOVERY_FILTER_CHIPS.map((chip) => (
-                    <span key={chip.key} className={styles.discoveryChip}>
-                      <TechnologyLogo
-                        name={chip.key}
-                        alt=""
-                        backdrop="auto"
-                        className="size-4 rounded-none border-0 bg-transparent"
-                        fallbackClassName="text-[9px] text-white"
-                        imageClassName="size-full"
-                        logoColor="auto"
-                      />
-                      {chip.name}
-                      <CloseIcon />
-                    </span>
-                  ))}
-                </div>
+            <div
+              className={`${styles.discoveryBar} ${styles.discoverySequenceBar}`}
+            >
+              <div className={styles.discoverySearch}>
+                <SearchIcon />
+                <span>Search products</span>
               </div>
-            </RevealOnScroll>
+              <div className={styles.discoveryChips}>
+                {DISCOVERY_FILTER_CHIPS.map((chip) => (
+                  <span
+                    key={chip.key}
+                    className={`${styles.discoveryChip} ${styles.discoverySequenceChip}`}
+                  >
+                    <TechnologyLogo
+                      name={chip.key}
+                      alt=""
+                      backdrop="auto"
+                      className="size-4 rounded-none border-0 bg-transparent"
+                      fallbackClassName="text-[9px] text-white"
+                      imageClassName="size-full"
+                      logoColor="auto"
+                    />
+                    {chip.name}
+                    <CloseIcon />
+                  </span>
+                ))}
+              </div>
+            </div>
 
             <div className={styles.discoveryGrid}>
-              {DISCOVERY_PRODUCTS.map((product, idx) => (
-                <RevealOnScroll key={product.title} delay={idx * 90}>
+              {DISCOVERY_PRODUCTS.map((product) => (
+                <div
+                  key={product.title}
+                  className={styles.discoverySequenceProduct}
+                >
                   <div className={styles.productItem}>
                     <div className={styles.productItemHeader}>
                       <Image
-                        src={product.iconSrc}
-                        alt={product.title}
+                        src={product.icon.src}
+                        alt=""
                         className={styles.productItemIcon}
                         width={48}
                         height={48}
@@ -160,7 +199,7 @@ export function DiscoverySection() {
                       </span>
                     </div>
                   </div>
-                </RevealOnScroll>
+                </div>
               ))}
             </div>
           </div>

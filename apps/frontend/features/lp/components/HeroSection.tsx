@@ -40,19 +40,19 @@ export function HeroSection({ onSignupOpen }: { onSignupOpen: () => void }) {
 
       <section className={styles.hero}>
         <div ref={innerRef} className={styles.heroInner}>
-          <RevealOnScroll delay={200}>
+          <RevealOnScroll delay={80}>
             <h1 className={styles.heroTitle}>
               Built in stack.
               <br />
               Found by stack.
             </h1>
           </RevealOnScroll>
-          <RevealOnScroll delay={360}>
+          <RevealOnScroll delay={180}>
             <p className={styles.heroSubtitle}>
               Show what you ship. Discover who&rsquo;s shipping it.
             </p>
           </RevealOnScroll>
-          <RevealOnScroll delay={520}>
+          <RevealOnScroll delay={300}>
             <div className={styles.heroActions}>
               <button
                 type="button"
@@ -72,7 +72,7 @@ export function HeroSection({ onSignupOpen }: { onSignupOpen: () => void }) {
         </div>
       </section>
 
-      <RevealOnScroll variant="fade" delay={720}>
+      <RevealOnScroll variant="fade" delay={480}>
         <LanguageMarquee />
       </RevealOnScroll>
     </div>

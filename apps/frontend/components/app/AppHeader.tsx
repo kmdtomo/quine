@@ -12,14 +12,18 @@ import {
 } from "lucide-react";
 
 import { useConvexAuth } from "@convex-dev/auth/react";
+import { api } from "@convex/_generated/api";
+import { useQuery } from "convex/react";
 
 import { CreateItemDialog } from "@/components/app/CreateItemDialog";
 import { QuineLogo } from "@/components/brand/QuineLogo";
 import { cn } from "@/lib/utils";
+import {
+  getViewerHomeHref,
+  VIEWER_HOME_RESOLVER_HREF,
+} from "@/lib/viewer-home-route";
 
 type AppHeaderItem = "home" | "products" | "search" | "create";
-
-const HOME_HREF = "/home";
 
 type AppHeaderProps = {
   guided?: boolean;
@@ -58,10 +62,15 @@ const navItems = [
 
 export function AppHeader({
   guided = false,
-  guideHref = HOME_HREF,
+  guideHref = VIEWER_HOME_RESOLVER_HREF,
 }: AppHeaderProps) {
   const pathname = usePathname();
-  const { isAuthenticated } = useConvexAuth();
+  const { isAuthenticated, isLoading } = useConvexAuth();
+  const viewer = useQuery(api.users.getMe, isAuthenticated ? {} : "skip");
+  const viewerHomeHref = getViewerHomeHref({
+    isAuthenticated: isAuthenticated && !isLoading,
+    username: viewer?.username,
+  });
   const activeItem = getActiveItem(pathname);
   const [createOpen, setCreateOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -86,7 +95,7 @@ export function AppHeader({
               guided && "opacity-35 grayscale",
             )}
           >
-            <QuineLogo href={HOME_HREF} priority />
+            <QuineLogo href={viewerHomeHref} priority />
           </div>
 
           <nav className="pointer-events-auto flex items-center justify-center">
@@ -119,7 +128,7 @@ export function AppHeader({
                   return (
                     <li key={item.key}>
                       <Link
-                        href={guided ? guideHref : HOME_HREF}
+                        href={guided ? guideHref : viewerHomeHref}
                         className={className}
                         aria-label={item.label}
                       >

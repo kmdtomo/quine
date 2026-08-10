@@ -11,18 +11,26 @@ export type ProfileTechItem = {
   years: number;
 };
 
+export type ProductIcon = {
+  src: string;
+};
+
 export type ProductMeta = {
-  iconSrc: string;
+  icon: ProductIcon;
   title: string;
   tagline: string;
-  badges: { label: string; icon: "fork" | "team" | "tag" }[];
-  links: { label: string; icon: "link" | "github" }[];
+  developer: { name: string; avatarSrc: string };
+  projectInfo: {
+    label: string;
+    value: string;
+    icon: "project" | "team" | "role";
+  }[];
   description: string;
   stacks: { key: TechnologyKey; name: string }[];
 };
 
 export type DiscoveryProduct = {
-  iconSrc: string;
+  icon: ProductIcon;
   title: string;
   tag: string;
   catchphrase: string;
@@ -31,10 +39,15 @@ export type DiscoveryProduct = {
   author: { name: string; avatarSrc: string; meta: string };
 };
 
+export type HubOrbitEmphasis = "strong" | "medium" | "soft";
+
 export type HubData = {
   centerKey: TechnologyKey;
   centerName: string;
-  orbitKeys: TechnologyKey[];
+  orbitItems: {
+    key: TechnologyKey;
+    emphasis: HubOrbitEmphasis;
+  }[];
   productCount: number;
   engineerCount: number;
 };
@@ -93,31 +106,28 @@ export const PROFILE_TECH_RAIL: ProfileTechItem[] = [
 ];
 
 export const PRODUCT_SHOWCASE: ProductMeta = {
-  iconSrc: "/lp/product-mintlify.png",
-  title: "Mintlify",
-  tagline: "Modern standard for documentation",
-  badges: [
-    { label: "Open Source", icon: "fork" },
-    { label: "6–10 people", icon: "team" },
-    { label: "Full Stack", icon: "tag" },
-  ],
-  links: [
-    { label: "mintlify.com", icon: "link" },
-    { label: "github.com/mintlify/mint", icon: "github" },
+  icon: { src: "/lp/support-inbox-logo-v2.png" },
+  title: "InvoiceFlow",
+  tagline: "Create invoices and track payments",
+  developer: {
+    name: "Nora Bennett",
+    avatarSrc: "/lp/avatar-nora-bennett.png",
+  },
+  projectInfo: [
+    { label: "Project type", value: "Work", icon: "project" },
+    { label: "Team size", value: "4 people", icon: "team" },
+    { label: "Role", value: "Full Stack", icon: "role" },
   ],
   description:
-    "The modern standard for public facing documentation. Beautiful out of the box, optimized for engagement.",
+    "Create and send invoices, track payment status, and automatically remind customers about overdue balances.",
   stacks: [
     { key: "typescript", name: "TypeScript" },
     { key: "react", name: "React" },
     { key: "nextjs", name: "Next.js" },
-    { key: "nodejs", name: "Node.js" },
-    { key: "tailwind_css", name: "Tailwind" },
     { key: "postgresql", name: "PostgreSQL" },
-    { key: "redis", name: "Redis" },
-    { key: "vercel", name: "Vercel" },
-    { key: "docker", name: "Docker" },
-    { key: "github_actions", name: "GH Actions" },
+    { key: "tailwind_css", name: "Tailwind CSS" },
+    { key: "stripe", name: "Stripe" },
+    { key: "resend", name: "Resend" },
   ],
 };
 
@@ -129,31 +139,31 @@ export const DISCOVERY_FILTER_CHIPS: MarqueeIcon[] = [
 
 export const DISCOVERY_PRODUCTS: DiscoveryProduct[] = [
   {
-    iconSrc: "/lp/product-mintlify.png",
-    title: "Mintlify",
-    tag: "Open Source",
-    catchphrase: "Modern standard for documentation",
+    icon: { src: "/lp/support-inbox-logo-v2.png" },
+    title: "InvoiceFlow",
+    tag: "Billing",
+    catchphrase: "Create invoices and track payments",
     description:
-      "The modern standard for public facing documentation. Beautiful out of the box, easy to maintain, and optimized for user engagement.",
-    stacks: ["react", "nextjs", "typescript", "nodejs", "tailwind_css", "postgresql"],
+      "Create and send invoices, track payment status, and automatically remind customers about overdue balances.",
+    stacks: ["typescript", "react", "nextjs", "postgresql", "stripe", "resend"],
     author: {
-      name: "Evgen Ledo",
-      avatarSrc: "/lp/avatar-evgen.jpg",
-      meta: "Techno Chain Co., Ltd",
+      name: "Nora Bennett",
+      avatarSrc: "/lp/avatar-nora-bennett.png",
+      meta: "Finance Team",
     },
   },
   {
-    iconSrc: "/lp/product-pulse.jpg",
-    title: "Pulse Analytics",
-    tag: "Work",
-    catchphrase: "Product analytics in real time",
+    icon: { src: "/lp/invoiceflow-logo-v3.png" },
+    title: "Support Inbox",
+    tag: "Customer Support",
+    catchphrase: "Manage every customer request in one place",
     description:
-      "Real-time product analytics built for engineers. Ship with confidence using live event streams, funnels, and cohort analysis.",
-    stacks: ["typescript", "nextjs", "postgresql", "tailwind_css", "graphql", "docker"],
+      "Bring email and chat requests into one shared inbox, assign owners, and track every conversation to resolution.",
+    stacks: ["typescript", "react", "nextjs", "postgresql", "redis", "slack_api"],
     author: {
-      name: "Evgeniy Alexandrov",
+      name: "Evgen Ledo",
       avatarSrc: "/lp/avatar-evgen.jpg",
-      meta: "Google Japan",
+      meta: "Support Team",
     },
   },
 ];
@@ -161,7 +171,18 @@ export const DISCOVERY_PRODUCTS: DiscoveryProduct[] = [
 export const HUB_SHOWCASE: HubData = {
   centerKey: "react",
   centerName: "React",
-  orbitKeys: ["typescript", "nextjs", "postgresql", "docker", "tailwind_css", "nodejs"],
+  orbitItems: [
+    { key: "typescript", emphasis: "strong" },
+    { key: "javascript", emphasis: "medium" },
+    { key: "vercel", emphasis: "soft" },
+    { key: "nextjs", emphasis: "strong" },
+    { key: "postgresql", emphasis: "soft" },
+    { key: "docker", emphasis: "medium" },
+    { key: "graphql", emphasis: "soft" },
+    { key: "tailwind_css", emphasis: "strong" },
+    { key: "redis", emphasis: "soft" },
+    { key: "nodejs", emphasis: "medium" },
+  ],
   productCount: 234,
   engineerCount: 89,
 };

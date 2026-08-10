@@ -1,38 +1,36 @@
 import type { ReactNode } from "react";
-import { LinkIcon, PlusIcon } from "lucide-react";
 
 import { TechnologyLogo } from "@/components/tech-stack/TechnologyLogo";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import type { ProductTechnology } from "../profile-types";
 
 export function EmptyState({
   actionLabel,
-  icon,
+  actionLeading,
   onAction,
   title,
 }: {
   actionLabel?: string;
-  icon?: ReactNode;
+  actionLeading?: ReactNode;
   onAction?: () => void;
   title: string;
 }) {
   return (
     <div className="grid h-full min-h-48 place-items-center text-center">
-      <div>
-        <div className="mx-auto mb-3 grid size-16 place-items-center rounded-full border border-white/10 text-white/35">
-          {icon ?? <LinkIcon className="size-7" aria-hidden="true" />}
-        </div>
-        <p className="text-sm font-bold text-white/60">{title}</p>
+      <div className="max-w-64">
+        <p className="text-sm font-semibold text-white/65">{title}</p>
         {actionLabel && onAction ? (
-          <button
+          <Button
             type="button"
-            className="mx-auto mt-3 inline-flex h-8 items-center gap-1.5 rounded-full border border-white/10 px-3 text-xs font-bold text-white/50 transition hover:border-primary/50 hover:text-primary"
+            size="sm"
+            className="mx-auto mt-4 h-8 rounded-full bg-white px-3.5 text-xs font-semibold text-[#111] hover:bg-white/90"
             onClick={onAction}
           >
-            <PlusIcon className="size-3.5" aria-hidden="true" />
+            {actionLeading}
             {actionLabel}
-          </button>
+          </Button>
         ) : null}
       </div>
     </div>
