@@ -1,5 +1,5 @@
-import { SigninContent } from "@/features/auth/components/SigninContent";
+import { LpView } from "@/features/lp/components/LpView";
 
 export default function SigninPage() {
-  return <SigninContent />;
+  return <LpView initialSignupOpen signupCloseHref="/" />;
 }

@@ -1,14 +1,8 @@
 import type { ChangeEvent, FormEvent } from "react";
 
-import { ProductEditActionsSection } from "./ProductEditActionsSection";
-import {
-  ProductEditContentEditorSection,
-  type ProductEditContentSelection,
-} from "./ProductEditContentEditorSection";
+import { ProductEditContentEditorSection } from "./ProductEditContentEditorSection";
 import { ProductEditProjectHeaderSection } from "./ProductEditProjectHeaderSection";
 import { ProductEditProjectInfoSection } from "./ProductEditProjectInfoSection";
-import { ProductEditScreenshotsSection } from "./ProductEditScreenshotsSection";
-import type { ProductScreenshotDraft } from "../product-screenshot-draft";
 import {
   type ProductProjectType,
   type ProductTeamSize,
@@ -17,11 +11,10 @@ import {
 type ProductEditFormSectionProps = {
   content: string;
   error: string | null;
+  formId: string;
   githubUrl: string;
-  isEditing: boolean;
   logo: string | undefined;
   name: string;
-  onCancel: () => void;
   onContentChange: (value: string) => void;
   onGithubUrlChange: (value: string) => void;
   onLogoChange: (event: ChangeEvent<HTMLInputElement>) => void;
@@ -30,18 +23,12 @@ type ProductEditFormSectionProps = {
   onProductUrlChange: (value: string) => void;
   onProjectTypeChange: (value: ProductProjectType) => void;
   onRolesChange: (roles: string[]) => void;
-  onScreenshotAdd: (event: ChangeEvent<HTMLInputElement>) => void;
-  onScreenshotMove: (index: number, direction: -1 | 1) => void;
-  onScreenshotRemove: (index: number) => void;
-  onSelectionChange: (selection: ProductEditContentSelection) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onTaglineChange: (value: string) => void;
   onTeamSizeChange: (value: ProductTeamSize) => void;
   productUrl: string;
   projectType: ProductProjectType;
   roles: string[];
-  saving: boolean;
-  screenshots: ProductScreenshotDraft[];
   tagline: string;
   teamSize: ProductTeamSize | "";
 };
@@ -49,11 +36,10 @@ type ProductEditFormSectionProps = {
 export function ProductEditFormSection({
   content,
   error,
+  formId,
   githubUrl,
-  isEditing,
   logo,
   name,
-  onCancel,
   onContentChange,
   onGithubUrlChange,
   onLogoChange,
@@ -62,29 +48,24 @@ export function ProductEditFormSection({
   onProductUrlChange,
   onProjectTypeChange,
   onRolesChange,
-  onScreenshotAdd,
-  onScreenshotMove,
-  onScreenshotRemove,
-  onSelectionChange,
   onSubmit,
   onTaglineChange,
   onTeamSizeChange,
   productUrl,
   projectType,
   roles,
-  saving,
-  screenshots,
   tagline,
   teamSize,
 }: ProductEditFormSectionProps) {
   return (
     <form
+      id={formId}
       noValidate
       className="flex min-w-0 flex-col gap-5"
       autoComplete="off"
       onSubmit={onSubmit}
     >
-      <section className="flex flex-col gap-6 rounded-[8px] border border-white/[0.04] bg-[#212121] p-5">
+      <div className="flex flex-col gap-6 rounded-[8px] border border-white/[0.04] bg-[#212121] p-5">
         <ProductEditProjectHeaderSection
           logo={logo}
           name={name}
@@ -106,27 +87,17 @@ export function ProductEditFormSection({
           onRolesChange={onRolesChange}
           onTeamSizeChange={onTeamSizeChange}
         />
-      </section>
 
-      <ProductEditScreenshotsSection
-        disabled={saving}
-        screenshots={screenshots}
-        onAdd={onScreenshotAdd}
-        onMove={onScreenshotMove}
-        onRemove={onScreenshotRemove}
-      />
-
-      <ProductEditContentEditorSection
-        content={content}
-        onContentChange={onContentChange}
-        onSelectionChange={onSelectionChange}
-      />
-      <ProductEditActionsSection
-        error={error}
-        isEditing={isEditing}
-        saving={saving}
-        onCancel={onCancel}
-      />
+        <ProductEditContentEditorSection
+          content={content}
+          onContentChange={onContentChange}
+        />
+      </div>
+      {error ? (
+        <p className="rounded-[8px] border border-red-400/20 bg-red-400/10 px-4 py-3 text-sm leading-6 text-red-100">
+          {error}
+        </p>
+      ) : null}
     </form>
   );
 }

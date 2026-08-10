@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 
+import { useConvexAuth } from "@convex-dev/auth/react";
 import { api } from "@convex/_generated/api";
 import {
   useAction,
@@ -14,15 +15,12 @@ import {
   type Preloaded,
 } from "convex/react";
 
-import { AppHeader } from "@/components/app/AppHeader";
 import { techStackCategories } from "@data/tech-stack";
 
-import {
-  ProductAiAssistantShell,
-  type ProductAiProductContext,
-} from "./ProductAiAssistantShell";
+import { getViewerHomeHref } from "@/lib/viewer-home-route";
+
+import { ProductEditHeader } from "./ProductEditHeader";
 import { ProductEditFormSection } from "./ProductEditFormSection";
-import { ProductEditHeroSection } from "./ProductEditHeroSection";
 import {
   ProductRepoImportModal,
   type ProductImportRepository,
@@ -30,16 +28,6 @@ import {
 import { ProductTechPanelSection } from "./ProductTechPanelSection";
 import { ProductTechSelectionModal } from "./ProductTechSelectionModal";
 import { getProductHref } from "./product-ui";
-import {
-  applyMarkdownProposal,
-  type MarkdownProposal,
-  type MarkdownSelection,
-} from "../markdown-edit";
-import {
-  applyProductFormProposal,
-  type ProductFormProposal,
-} from "../product-form-edit";
-import type { ProductScreenshotDraft } from "../product-screenshot-draft";
 import { getProductErrorMessage } from "../product-error";
 import { uploadProductImage } from "../upload-product-image";
 import {
@@ -50,18 +38,17 @@ import {
 type ProductEditContentProps = {
   draftKey?: string;
   preloadedProduct: Preloaded<typeof api.products.getForEdit>;
-  preloadedProductAiState: Preloaded<typeof api.productAi.getEditorState>;
 };
 
 const MAX_SOURCE_IMAGE_BYTES = 6 * 1024 * 1024;
-const MAX_PRODUCT_SCREENSHOTS = 8;
+const PRODUCT_EDIT_FORM_ID = "product-edit-form";
 
 export function ProductEditContent({
   draftKey,
   preloadedProduct,
-  preloadedProductAiState,
 }: ProductEditContentProps) {
   const router = useRouter();
+  const { isAuthenticated, isLoading: authLoading } = useConvexAuth();
   const editData = usePreloadedQuery(preloadedProduct);
   const listProductRepositories = useAction(api.githubAction.listProductRepositories);
   const importProductRepository = useAction(api.githubAction.importProductRepository);
@@ -101,6 +88,7 @@ export function ProductEditContent({
   });
   const content = useWatch({ control, name: "content" });
   const githubUrl = useWatch({ control, name: "githubUrl" });
+  const isPublic = useWatch({ control, name: "isPublic" });
   const name = useWatch({ control, name: "name" });
   const productUrl = useWatch({ control, name: "productUrl" });
   const projectType = useWatch({ control, name: "projectType" });
@@ -111,20 +99,6 @@ export function ProductEditContent({
   const [logo, setLogo] = useState<string | undefined>(product?.logo);
   const [logoStorageId, setLogoStorageId] = useState(product?.logoStorageId);
   const [logoChanged, setLogoChanged] = useState(false);
-  const [screenshots, setScreenshots] = useState<ProductScreenshotDraft[]>(
-    product?.screenshotAssets.map(
-      (screenshot: {
-        storageId: ProductScreenshotDraft["storageId"];
-        url: string;
-      }) => ({
-        previewUrl: screenshot.url,
-        storageId: screenshot.storageId,
-      }),
-    ) ?? [],
-  );
-  const [screenshotsChanged, setScreenshotsChanged] = useState(false);
-  const [contentSelection, setContentSelection] =
-    useState<MarkdownSelection | null>(null);
   const [repoModalOpen, setRepoModalOpen] = useState(isCreating);
   const [repoImportLoaded, setRepoImportLoaded] = useState(false);
   const [repoImportLoading, setRepoImportLoading] = useState(false);
@@ -170,29 +144,6 @@ export function ProductEditContent({
       return [{ categoryName: category.name, technologies }];
     });
   }, [selectedTechKeys]);
-
-  const productAiContext = useMemo<ProductAiProductContext>(
-    () => ({
-      githubUrl,
-      name,
-      productUrl,
-      projectType,
-      roles,
-      tagline,
-      teamSize,
-      technologyKeys: selectedTechKeys,
-    }),
-    [
-      githubUrl,
-      name,
-      productUrl,
-      projectType,
-      roles,
-      selectedTechKeys,
-      tagline,
-      teamSize,
-    ],
-  );
 
   useEffect(() => {
     if (!repoModalOpen || repoImportLoaded || repoImportRequestStartedRef.current) {
@@ -241,8 +192,7 @@ export function ProductEditContent({
   if (editData === null) {
     return (
       <div className="h-svh bg-[#1A1A1A] text-white">
-        <AppHeader />
-        <main className="grid h-svh place-items-center px-6 pt-[68px] text-center">
+        <main className="grid h-svh place-items-center px-6 text-center">
           <div>
             <p className="text-sm font-semibold tracking-[0.14em] text-primary uppercase">
               Quine
@@ -255,6 +205,10 @@ export function ProductEditContent({
   }
 
   const viewerUsername = editData.viewer.username;
+  const viewerHomeHref = getViewerHomeHref({
+    isAuthenticated: isAuthenticated && !authLoading,
+    username: viewerUsername,
+  });
   const newProductHref =
     draftKey === undefined
       ? "/products/new"
@@ -350,82 +304,6 @@ export function ProductEditContent({
     setLogoChanged(true);
   }
 
-  async function handleScreenshotAdd(event: ChangeEvent<HTMLInputElement>) {
-    const input = event.currentTarget;
-    const files = Array.from(input.files ?? []);
-    input.value = "";
-    if (files.length === 0) {
-      return;
-    }
-
-    const availableSlots = MAX_PRODUCT_SCREENSHOTS - screenshots.length;
-    if (files.length > availableSlots) {
-      setError(`You can add up to ${MAX_PRODUCT_SCREENSHOTS} screenshots.`);
-      return;
-    }
-    const invalidFile = files.find(
-      (file) => !file.type.startsWith("image/") || file.size > MAX_SOURCE_IMAGE_BYTES,
-    );
-    if (invalidFile !== undefined) {
-      setError("Each screenshot must be an image no larger than 6MB.");
-      return;
-    }
-
-    setUploadingImages((count) => count + files.length);
-    let uploadedCount = 0;
-    try {
-      for (const file of files) {
-        const storageId = await uploadProductImage(
-          file,
-          () => createUploadIntent({ purpose: "product_screenshot" }),
-          finalizeUpload,
-        );
-        const previewUrl = URL.createObjectURL(file);
-        localObjectUrlsRef.current.add(previewUrl);
-        setScreenshots((current) => [...current, { previewUrl, storageId }]);
-        uploadedCount += 1;
-      }
-      setScreenshotsChanged(true);
-      setError(null);
-    } catch {
-      if (uploadedCount > 0) {
-        setScreenshotsChanged(true);
-      }
-      setError("Could not upload one of the screenshots.");
-    } finally {
-      setUploadingImages((count) => Math.max(0, count - files.length));
-    }
-  }
-
-  function handleScreenshotMove(index: number, direction: -1 | 1) {
-    const targetIndex = index + direction;
-    if (targetIndex < 0 || targetIndex >= screenshots.length) {
-      return;
-    }
-    setScreenshots((current) => {
-      const next = [...current];
-      const currentItem = next[index];
-      const targetItem = next[targetIndex];
-      if (currentItem === undefined || targetItem === undefined) {
-        return current;
-      }
-      next[index] = targetItem;
-      next[targetIndex] = currentItem;
-      return next;
-    });
-    setScreenshotsChanged(true);
-  }
-
-  function handleScreenshotRemove(index: number) {
-    const screenshot = screenshots[index];
-    if (screenshot === undefined) {
-      return;
-    }
-    releaseLocalObjectUrl(screenshot.previewUrl);
-    setScreenshots((current) => current.filter((_, itemIndex) => itemIndex !== index));
-    setScreenshotsChanged(true);
-  }
-
   function releaseLocalObjectUrl(url: string | undefined) {
     if (url === undefined || !localObjectUrlsRef.current.has(url)) {
       return;
@@ -461,9 +339,6 @@ export function ProductEditContent({
           : { productUrl: values.productUrl }),
         projectType: values.projectType,
         roles: values.roles,
-        ...(isCreating || screenshotsChanged
-          ? { screenshotStorageIds: screenshots.map(({ storageId }) => storageId) }
-          : {}),
         tagline: values.tagline,
         ...(values.teamSize === "" ? {} : { teamSize: values.teamSize }),
         technologyKeys: values.technologyKeys,
@@ -478,98 +353,39 @@ export function ProductEditContent({
   }
 
   const handleSubmitForm = handleSubmit(handleValidSubmit);
-
-  function handleApplyMarkdownProposal(
-    proposal: MarkdownProposal,
-  ) {
-    const result = applyMarkdownProposal(content, proposal, contentSelection);
-    if (result.ok) {
-      setValue("content", result.markdown, {
-        shouldDirty: true,
-        shouldValidate: formState.isSubmitted,
-      });
-    }
-    return result;
-  }
-
-  function handleApplyFormProposal(proposal: ProductFormProposal) {
-    const result = applyProductFormProposal(proposal);
-    if (!result.ok) {
-      return result;
-    }
-
-    const changes = result.changes;
-    if (changes.name !== undefined) {
-      setValue("name", changes.name, {
-        shouldDirty: true,
-        shouldValidate: formState.isSubmitted,
-      });
-    }
-    if (changes.tagline !== undefined) {
-      setValue("tagline", changes.tagline, {
-        shouldDirty: true,
-        shouldValidate: formState.isSubmitted,
-      });
-    }
-    if (changes.projectType !== undefined) {
-      setValue("projectType", changes.projectType, {
-        shouldDirty: true,
-        shouldValidate: formState.isSubmitted,
-      });
-    }
-    if (changes.teamSize !== undefined) {
-      setValue("teamSize", changes.teamSize, {
-        shouldDirty: true,
-        shouldValidate: formState.isSubmitted,
-      });
-    }
-    if (changes.productUrl !== undefined) {
-      setValue("productUrl", changes.productUrl, {
-        shouldDirty: true,
-        shouldValidate: formState.isSubmitted,
-      });
-    }
-    if (changes.githubUrl !== undefined) {
-      setValue("githubUrl", changes.githubUrl, {
-        shouldDirty: true,
-        shouldValidate: formState.isSubmitted,
-      });
-    }
-    if (changes.roles !== undefined) {
-      setValue("roles", changes.roles, {
-        shouldDirty: true,
-        shouldValidate: formState.isSubmitted,
-      });
-    }
-    return result;
-  }
+  const editorSaving = saving || uploadingImages > 0;
 
   return (
     <div className="h-svh overflow-hidden bg-[#1A1A1A] text-white">
-      <AppHeader />
+      <ProductEditHeader
+        formId={PRODUCT_EDIT_FORM_ID}
+        isEditing={product !== null}
+        isPublic={isPublic}
+        saving={editorSaving}
+        onBack={() => router.push(viewerHomeHref)}
+        onPublicChange={(value) =>
+          setValue("isPublic", value, {
+            shouldDirty: true,
+            shouldValidate: formState.isSubmitted,
+          })
+        }
+      />
 
-      <main className="relative h-svh overflow-y-auto pt-[68px]">
-        <div className="mx-auto w-full max-w-[1280px] px-4 pb-12">
-          <ProductEditHeroSection
-            isEditing={product !== null}
-          />
-
+      <main className="relative h-svh overflow-y-auto pt-16">
+        <div className="mx-auto w-full max-w-[1280px] px-4 pt-6 pb-12">
           <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-8 max-lg:grid-cols-1">
             <ProductEditFormSection
               content={content}
               error={error ?? validationError}
+              formId={PRODUCT_EDIT_FORM_ID}
               githubUrl={githubUrl}
-              isEditing={product !== null}
               logo={logo}
               name={name}
               productUrl={productUrl}
               projectType={projectType}
               roles={roles}
-              saving={saving || uploadingImages > 0}
-              screenshots={screenshots}
               tagline={tagline}
               teamSize={teamSize}
-              onCancel={() => router.back()}
               onContentChange={(value) =>
                 setValue("content", value, {
                   shouldDirty: true,
@@ -608,10 +424,6 @@ export function ProductEditContent({
                   shouldValidate: formState.isSubmitted,
                 })
               }
-              onScreenshotAdd={handleScreenshotAdd}
-              onScreenshotMove={handleScreenshotMove}
-              onScreenshotRemove={handleScreenshotRemove}
-              onSelectionChange={setContentSelection}
               onSubmit={handleSubmitForm}
               onTaglineChange={(value) =>
                 setValue("tagline", value, {
@@ -633,17 +445,6 @@ export function ProductEditContent({
             />
           </div>
         </div>
-
-        <ProductAiAssistantShell
-          currentMarkdown={content}
-          draftKey={draftKey}
-          preloadedEditorState={preloadedProductAiState}
-          productContext={productAiContext}
-          productId={product?._id}
-          selection={contentSelection}
-          onApplyFormProposal={handleApplyFormProposal}
-          onApplyProposal={handleApplyMarkdownProposal}
-        />
       </main>
 
       {repoModalOpen ? (

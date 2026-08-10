@@ -490,6 +490,7 @@ export function ProfileContent({
                   ? () => setConnectionDialogOpen(true)
                   : undefined
               }
+              onFind={() => router.push("/users")}
             />
           )}
         </div>

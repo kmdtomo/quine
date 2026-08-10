@@ -1,6 +1,8 @@
 "use client";
 
-import { PROFILE_TECH_RAIL, techLogoSrc } from "../data/showcase";
+import { TechnologyLogo } from "@/components/tech-stack/TechnologyLogo";
+
+import { PROFILE_TECH_RAIL } from "../data/showcase";
 import styles from "../lp.module.css";
 import { useDragScroll } from "../use-drag-scroll";
 
@@ -18,14 +20,14 @@ export function ProfileTechRail() {
             <div className={styles.techItem}>
               <div className={styles.techItemBg} aria-hidden="true" />
               <div className={styles.techItemLogoWrapper}>
-                <img
-                  src={techLogoSrc(tech.key)}
+                <TechnologyLogo
+                  name={tech.key}
                   alt={tech.name}
-                  className={styles.techItemLogo}
-                  width={40}
-                  height={40}
-                  loading="lazy"
-                  decoding="async"
+                  backdrop="auto"
+                  className={`${styles.techItemLogo} rounded-none border-0 bg-transparent`}
+                  fallbackClassName="text-white"
+                  imageClassName="size-full"
+                  logoColor="auto"
                 />
               </div>
               <div className={styles.techItemNameWrapper}>

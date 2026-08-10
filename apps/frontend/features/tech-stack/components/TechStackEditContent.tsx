@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { useConvexAuth } from "@convex-dev/auth/react";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import {
@@ -12,8 +13,12 @@ import {
   type Preloaded,
 } from "convex/react";
 
-import { AppHeader } from "@/components/app/AppHeader";
 import { allTechnologies, techStackCategories } from "@data/tech-stack";
+
+import {
+  getProfileHref,
+  getViewerHomeHref,
+} from "@/lib/viewer-home-route";
 
 import {
   getAnalysisErrorMessage,
@@ -25,8 +30,8 @@ import type {
   SelectedTechnologyGroup,
   ToastState,
 } from "../tech-stack-types";
-import { TechEditHero } from "./TechEditHero";
 import { TechStackBrowsePanel } from "./TechStackBrowsePanel";
+import { TechStackEditHeader } from "./TechStackEditHeader";
 import { TechStackEditToast } from "./TechStackEditToast";
 import {
   TechStackOnboardingModal,
@@ -77,6 +82,7 @@ export function TechStackEditContent({
   runId,
 }: TechStackEditContentProps) {
   const router = useRouter();
+  const { isAuthenticated, isLoading: authLoading } = useConvexAuth();
   const installations = usePreloadedQuery(preloadedInstallations);
   const stack = usePreloadedQuery(preloadedStack);
   const startTechnologyAnalysis = useMutation(
@@ -246,6 +252,12 @@ export function TechStackEditContent({
     ? `Nothing matched "${search.trim()}". Try a different keyword.`
     : "This category has no registered technologies.";
   const profileOnboardingHref = getProfileOnboardingHref(stack?.user.username);
+  const viewerHomeHref = getViewerHomeHref({
+    isAuthenticated: isAuthenticated && !authLoading,
+    username: stack?.user.username,
+  });
+  const showProfileOnboardingNext =
+    needsProfileOnboarding && profileOnboardingHref !== TECH_STACK_EDIT_HREF;
 
   const showToast = useCallback((nextToast: ToastState, duration: number) => {
     if (toastTimerRef.current !== null) {
@@ -389,10 +401,6 @@ export function TechStackEditContent({
     if (value.trim()) {
       setFilterMode("all");
     }
-  };
-
-  const handleClearSearch = () => {
-    setSearch("");
   };
 
   const handleFilterModeChange = (mode: FilterMode) => {
@@ -564,19 +572,21 @@ export function TechStackEditContent({
 
   return (
     <div className="h-svh overflow-hidden bg-[#1A1A1A] text-white">
-      <AppHeader
-        guided={
-          needsProfileOnboarding &&
-          profileOnboardingHref !== TECH_STACK_EDIT_HREF
+      <TechStackEditHeader
+        filterMode={filterMode}
+        selectedCount={selectedTechnologies.length}
+        onBack={() => router.push(viewerHomeHref)}
+        onFilterModeChange={handleFilterModeChange}
+        onNext={
+          showProfileOnboardingNext
+            ? () => router.push(profileOnboardingHref)
+            : undefined
         }
-        guideHref={profileOnboardingHref}
       />
 
-      <main className="relative flex h-svh flex-col overflow-hidden pt-[68px]">
-        <div className="relative z-[1] mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col px-4">
-          <TechEditHero />
-
-          <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] gap-5 pb-6">
+      <main className="relative flex h-svh flex-col overflow-hidden pt-16">
+        <div className="relative z-[1] mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col px-4 pt-6 pb-6">
+          <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] gap-5">
             <TechStackBrowsePanel
               activeCategoryKey={activeCategoryKey}
               categories={techStackCategories}
@@ -585,7 +595,6 @@ export function TechStackEditContent({
               filterMode={filterMode}
               groupedSelected={groupedSelected}
               onCategoryChange={handleCategoryChange}
-              onClearSearch={handleClearSearch}
               onFilterModeChange={handleFilterModeChange}
               onRemoveTechnology={(technologyKey) =>
                 void handleRemoveTechnology(technologyKey)
@@ -597,6 +606,7 @@ export function TechStackEditContent({
               search={search}
               selectedKeys={selectedKeys}
               selectedTechnologies={selectedTechnologies}
+              showFilterControls={false}
               technologies={visibleTechnologies}
             />
           </div>
@@ -631,26 +641,11 @@ export function TechStackEditContent({
   );
 }
 
-function getUserHomeHref(username: string | undefined) {
-  if (!username) {
-    return TECH_STACK_EDIT_HREF;
-  }
-
-  const normalizedUsername = username.startsWith("@")
-    ? username.slice(1)
-    : username;
-  if (!normalizedUsername) {
-    return TECH_STACK_EDIT_HREF;
-  }
-
-  return `/@${encodeURIComponent(normalizedUsername)}`;
-}
-
 function getProfileOnboardingHref(username: string | undefined) {
-  const homeHref = getUserHomeHref(username);
-  if (homeHref === TECH_STACK_EDIT_HREF) {
-    return homeHref;
+  const profileHref = getProfileHref(username);
+  if (!profileHref) {
+    return TECH_STACK_EDIT_HREF;
   }
 
-  return `${homeHref}?onboarding=1`;
+  return `${profileHref}?onboarding=1`;
 }

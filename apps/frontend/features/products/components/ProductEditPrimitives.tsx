@@ -1,11 +1,5 @@
 import type { ReactNode } from "react";
 
-import { cn } from "@/lib/utils";
-
-export const fieldFrameClass =
-  "block rounded-[8px] bg-[#2A2A2A] p-px transition focus-within:bg-[linear-gradient(135deg,#11998E_0%,#07DE81_100%)] hover:bg-[linear-gradient(135deg,#11998E_0%,#07DE81_100%)]";
-export const fieldClass =
-  "w-full rounded-[7px] bg-[#0D0D0D] px-4 py-2.5 text-sm text-white outline-none placeholder:text-[#7A7A7A]";
 export const buttonBaseClass =
   "inline-flex items-center justify-center gap-2 rounded-[8px] text-[13px] font-bold transition disabled:pointer-events-none disabled:opacity-50";
 export const gradientButtonClass =
@@ -45,21 +39,19 @@ export function UrlField({
 }) {
   return (
     <FieldGroup label={label}>
-      <div className="flex items-center gap-2.5">
-        <span className="grid size-5 shrink-0 place-items-center text-white">
+      <label className="group flex min-w-0 items-center gap-2.5 border-b border-white/10 transition-colors hover:border-white/25 focus-within:border-[#07DE81]">
+        <span className="grid size-5 shrink-0 place-items-center text-[#8A8A8A] transition-colors group-focus-within:text-white">
           {icon}
         </span>
-        <label className={cn(fieldFrameClass, "min-w-0 flex-1")}>
-          <span className="sr-only">{label}</span>
-          <input
-            type="url"
-            className={cn(fieldClass, "px-3.5 py-2 text-[13px]")}
-            placeholder={placeholder}
-            value={value}
-            onChange={(event) => onChange(event.currentTarget.value)}
-          />
-        </label>
-      </div>
+        <span className="sr-only">{label}</span>
+        <input
+          type="url"
+          className="min-w-0 flex-1 bg-transparent py-2.5 text-sm text-white outline-none placeholder:text-[#666666]"
+          placeholder={placeholder}
+          value={value}
+          onChange={(event) => onChange(event.currentTarget.value)}
+        />
+      </label>
     </FieldGroup>
   );
 }

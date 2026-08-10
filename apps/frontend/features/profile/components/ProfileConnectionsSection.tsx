@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PlusIcon, UserPlusIcon } from "lucide-react";
+import { UserPlusIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -16,11 +16,13 @@ export function ProfileConnectionsSection({
   connections,
   limit,
   onAdd,
+  onFind,
 }: {
   className?: string;
   connections: ProfileConnection[];
   limit: number;
   onAdd?: () => void;
+  onFind: () => void;
 }) {
   return (
     <aside
@@ -67,9 +69,8 @@ export function ProfileConnectionsSection({
           ))
         ) : (
           <EmptyState
-            actionLabel="Add"
-            icon={<PlusIcon className="size-7" aria-hidden="true" />}
-            onAction={onAdd}
+            actionLabel="Find engineers"
+            onAction={onFind}
             title="No connections yet"
           />
         )}

@@ -17,11 +17,13 @@ export type DropdownSelectOption = {
 };
 
 type DropdownSelectProps = {
+  appearance?: "default" | "filter";
   ariaLabel: string;
   className?: string;
   contentClassName?: string;
   disabled?: boolean;
   itemClassName?: string;
+  leadingIcon?: ReactNode;
   onValueChange: (value: string) => void;
   options: readonly DropdownSelectOption[];
   placeholder?: string;
@@ -31,11 +33,13 @@ type DropdownSelectProps = {
 };
 
 export function DropdownSelect({
+  appearance = "default",
   ariaLabel,
   className,
   contentClassName,
   disabled = false,
   itemClassName,
+  leadingIcon,
   onValueChange,
   options,
   placeholder = "Select",
@@ -60,9 +64,19 @@ export function DropdownSelect({
       >
         <SelectTrigger
           aria-label={ariaLabel}
-          className={cn("w-full", triggerClassName)}
+          className={cn(
+            "w-full",
+            appearance === "filter" &&
+              "rounded-lg border-[#3A3A3A] bg-black/30 px-3.5 text-[13px] text-[#E0E0E0] hover:border-primary/40 data-[size=default]:h-10",
+            triggerClassName,
+          )}
         >
-          <span className={cn("min-w-0 truncate text-left", valueClassName)}>
+          {leadingIcon ? (
+            <span className="grid size-4 shrink-0 place-items-center" aria-hidden="true">
+              {leadingIcon}
+            </span>
+          ) : null}
+          <span className={cn("min-w-0 flex-1 truncate text-left", valueClassName)}>
             {label}
           </span>
         </SelectTrigger>

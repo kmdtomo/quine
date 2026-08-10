@@ -12,6 +12,8 @@ import {
   UploadIcon,
 } from "lucide-react";
 
+import { profileRoles } from "@data/profile-roles";
+
 import { DropdownSelect } from "@/components/controls/DropdownSelect";
 import { cn } from "@/lib/utils";
 
@@ -20,37 +22,9 @@ import type { StackSummary } from "../profile-types";
 import { SocialIcon } from "./profile-social";
 import { getInitials } from "./profile-ui";
 
-const ROLE_OPTIONS = [
-  "Software Engineer",
-  "Senior Software Engineer",
-  "Staff Software Engineer",
-  "Tech Lead",
-  "Engineering Manager",
-  "Frontend Engineer",
-  "Backend Engineer",
-  "Full-Stack Engineer",
-  "Mobile Engineer",
-  "iOS Engineer",
-  "Android Engineer",
-  "DevOps Engineer",
-  "SRE",
-  "Data Scientist",
-  "Data Engineer",
-  "ML Engineer",
-  "QA Engineer",
-  "UX/UI Designer",
-  "Product Designer",
-  "Product Manager",
-  "Project Manager",
-  "CTO",
-  "VP of Engineering",
-  "Founder",
-  "Student",
-];
-
 const ROLE_SELECT_OPTIONS = [
   { label: "役職を選択", value: "" },
-  ...ROLE_OPTIONS.map((option) => ({ label: option, value: option })),
+  ...profileRoles.map((option) => ({ label: option, value: option })),
 ];
 const BIO_COLLAPSED_LINE_COUNT = 2;
 const BIO_TOGGLE_MIN_CHARACTERS = 80;
@@ -295,191 +269,196 @@ export function ProfileIdentitySection({
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-11 pb-5 min-[1441px]:pt-14 max-[1280px]:px-4 max-[1280px]:pt-10 max-[1024px]:px-3 max-[1024px]:pt-9">
-        {canEdit ? (
-          <input
-            value={name}
-            onChange={(event) => onNameChange(event.currentTarget.value)}
-            className="mb-1 w-full rounded-none border-0 bg-transparent p-0 text-xl leading-tight font-bold text-white outline-none placeholder:text-[#D0D0D0] min-[1441px]:text-[22px] max-[1280px]:text-lg max-[1024px]:text-base"
-            placeholder="名前を入力"
-          />
-        ) : (
-          <h1 className="mb-1 truncate text-xl leading-tight font-bold text-white min-[1441px]:text-[22px] max-[1280px]:text-lg max-[1024px]:text-base">
-            {displayName}
-          </h1>
-        )}
-        <p
-          className={cn(
-            "mb-5 text-xs text-[#D0D0D0] transition max-[1280px]:text-xs",
-            canEdit && "opacity-35",
-          )}
-        >
-          @{displayUsername}
-        </p>
-
-        <div className="mb-5 flex flex-wrap items-center gap-3">
-          {socialLinks.length > 0 ? (
-            socialLinks.map((link, index) => (
-              <a
-                key={`${link.platform}-${index}`}
-                href={link.url}
-                className="grid size-[22px] place-items-center text-[#999] transition hover:text-[#D0D0D0] max-[1280px]:size-5 max-[1024px]:size-[18px]"
-                aria-label={link.platform}
-                onClick={(event) => {
-                  if (!canEdit) {
-                    return;
-                  }
-                  event.preventDefault();
-                  event.stopPropagation();
-                  onOpenSocialLink(index);
-                }}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <SocialIcon platform={link.platform} />
-              </a>
-            ))
-          ) : (
-            <span className="text-xs text-white/35">No links</span>
-          )}
-          {canEdit ? (
-            <button
-              type="button"
-              className="grid size-[22px] place-items-center rounded-full border border-dashed border-[#999] text-[#999] transition hover:border-solid hover:border-primary hover:text-primary"
-              aria-label="Add social link"
-              onClick={() => onOpenSocialLink(null)}
-            >
-              <PlusIcon className="size-3.5" aria-hidden="true" />
-            </button>
-          ) : null}
-        </div>
-
-        <div className="mb-5 flex items-start gap-2">
-          {canEdit ? (
-            <textarea
-              value={bio}
-              onChange={(event) => onBioChange(event.currentTarget.value)}
-              className="min-h-16 flex-1 resize-none rounded-none border-0 bg-transparent p-0 text-xs leading-[1.6] text-[#D0D0D0] outline-none placeholder:text-[#D0D0D0]"
-              maxLength={120}
-              placeholder="自己紹介を入力"
-            />
-          ) : (
-            <p
-              ref={introTextRef}
-              className={cn(
-                "min-h-[38px] flex-1 text-xs leading-[1.6] text-[#D0D0D0]",
-                !introExpanded && "max-h-10 overflow-hidden",
-              )}
-            >
-              {displayBio}
-            </p>
-          )}
-          {!canEdit && introToggleVisible ? (
-            <button
-              type="button"
-              className="mt-4 grid size-6 shrink-0 place-items-center text-[#999] transition hover:text-[#D0D0D0]"
-              aria-label="Toggle intro"
-              onClick={() => setIntroExpanded((current) => !current)}
-            >
-              <ChevronDownIcon
-                className={cn(
-                  "size-4 transition",
-                  introExpanded && "rotate-180",
-                )}
-                aria-hidden="true"
-              />
-            </button>
-          ) : null}
-        </div>
-
-        <div
-          className={cn(
-            "mb-4 h-px bg-[#444] transition",
-            canEdit && "opacity-35",
-          )}
-        />
-
-        <div className="mb-3 flex items-center gap-3">
-          <img
-            src="/icons/company_icon.svg"
-            alt=""
-            className={cn(
-              "size-4 shrink-0 opacity-40",
-              canEdit && "opacity-35",
-            )}
-          />
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div className="shrink-0 overflow-y-hidden px-5 pt-11 [scrollbar-gutter:stable] min-[1441px]:pt-14 max-[1280px]:px-4 max-[1280px]:pt-10 max-[1024px]:px-3 max-[1024px]:pt-9">
           {canEdit ? (
             <input
-              value={company}
-              onChange={(event) => onCompanyChange(event.currentTarget.value)}
-              className="min-w-0 flex-1 rounded-none border-0 bg-transparent p-0 text-xs text-[#D0D0D0] outline-none placeholder:text-[#D0D0D0]"
-              placeholder="会社名"
+              value={name}
+              onChange={(event) => onNameChange(event.currentTarget.value)}
+              className="mb-1 w-full rounded-none border-0 bg-transparent p-0 text-xl leading-tight font-bold text-white outline-none placeholder:text-[#D0D0D0] min-[1441px]:text-[22px] max-[1280px]:text-lg max-[1024px]:text-base"
+              placeholder="名前を入力"
             />
           ) : (
-            <span className="min-w-0 truncate text-xs text-[#D0D0D0]">
-              {displayCompany}
-            </span>
+            <h1 className="mb-1 truncate text-xl leading-tight font-bold text-white min-[1441px]:text-[22px] max-[1280px]:text-lg max-[1024px]:text-base">
+              {displayName}
+            </h1>
           )}
+          <p
+            className={cn(
+              "mb-5 text-xs text-[#D0D0D0] transition max-[1280px]:text-xs",
+              canEdit && "opacity-35",
+            )}
+          >
+            @{displayUsername}
+          </p>
+
+          <div className="mb-5 flex flex-wrap items-center gap-3">
+            {socialLinks.length > 0 ? (
+              socialLinks.map((link, index) => (
+                <a
+                  key={`${link.platform}-${index}`}
+                  href={link.url}
+                  className="grid size-[22px] place-items-center text-[#999] transition hover:text-[#D0D0D0] max-[1280px]:size-5 max-[1024px]:size-[18px]"
+                  aria-label={link.platform}
+                  onClick={(event) => {
+                    if (!canEdit) {
+                      return;
+                    }
+                    event.preventDefault();
+                    event.stopPropagation();
+                    onOpenSocialLink(index);
+                  }}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <SocialIcon platform={link.platform} />
+                </a>
+              ))
+            ) : (
+              <span className="text-xs text-white/35">No links</span>
+            )}
+            {canEdit ? (
+              <button
+                type="button"
+                className="grid size-[22px] place-items-center rounded-full border border-dashed border-[#999] text-[#999] transition hover:border-solid hover:border-primary hover:text-primary"
+                aria-label="Add social link"
+                onClick={() => onOpenSocialLink(null)}
+              >
+                <PlusIcon className="size-3.5" aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
         </div>
 
-        <div className="mb-4 flex items-center gap-3">
-          <img
-            src="/icons/layer_icon.svg"
-            alt=""
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5 [overflow-anchor:none] [scrollbar-gutter:stable] max-[1280px]:px-4 max-[1024px]:px-3">
+          <div className="mb-5 flex w-full items-start gap-0">
+            {canEdit ? (
+              <textarea
+                value={bio}
+                onChange={(event) => onBioChange(event.currentTarget.value)}
+                className="field-sizing-content min-h-16 min-w-0 flex-1 resize-none overflow-hidden rounded-none border-0 bg-transparent p-0 text-xs leading-[1.6] text-[#D0D0D0] outline-none placeholder:text-[#D0D0D0]"
+                maxLength={120}
+                placeholder="自己紹介を入力"
+              />
+            ) : (
+              <p
+                ref={introTextRef}
+                className={cn(
+                  "min-h-[38px] min-w-0 flex-1 text-xs leading-[1.6] text-[#D0D0D0]",
+                  !introExpanded && "max-h-10 overflow-hidden",
+                )}
+              >
+                {displayBio}
+              </p>
+            )}
+            {!canEdit && introToggleVisible ? (
+              <button
+                type="button"
+                className="-mr-3 mt-4 grid size-6 shrink-0 place-items-center text-[#999] transition hover:text-[#D0D0D0]"
+                aria-expanded={introExpanded}
+                aria-label={introExpanded ? "Collapse intro" : "Expand intro"}
+                onClick={() => setIntroExpanded((current) => !current)}
+              >
+                <ChevronDownIcon
+                  className={cn(
+                    "size-4 transition",
+                    introExpanded && "rotate-180",
+                  )}
+                  aria-hidden="true"
+                />
+              </button>
+            ) : null}
+          </div>
+
+          <div
             className={cn(
-              "size-4 shrink-0 opacity-40",
+              "mb-4 h-px bg-[#444] transition",
               canEdit && "opacity-35",
             )}
           />
-          <DropdownSelect
-            ariaLabel="Role"
-            className="flex-1"
-            disabled={!canEdit}
-            options={ROLE_SELECT_OPTIONS}
-            triggerClassName={cn(
-              "min-w-0 rounded-none border-0 bg-transparent p-0 text-xs text-[#D0D0D0] outline-none data-[size=default]:h-auto disabled:pointer-events-none disabled:opacity-100 disabled:[&_svg]:hidden [&_svg]:size-3 [&_svg]:text-white/40",
-              canEdit && "cursor-pointer",
+
+          <div className="mb-3 flex items-center gap-3">
+            <img
+              src="/icons/company_icon.svg"
+              alt=""
+              className={cn(
+                "size-4 shrink-0 opacity-40",
+                canEdit && "opacity-35",
+              )}
+            />
+            {canEdit ? (
+              <input
+                value={company}
+                onChange={(event) => onCompanyChange(event.currentTarget.value)}
+                className="min-w-0 flex-1 rounded-none border-0 bg-transparent p-0 text-xs text-[#D0D0D0] outline-none placeholder:text-[#D0D0D0]"
+                placeholder="会社名"
+              />
+            ) : (
+              <span className="min-w-0 truncate text-xs text-[#D0D0D0]">
+                {displayCompany}
+              </span>
             )}
-            value={role}
-            onValueChange={onRoleChange}
+          </div>
+
+          <div className="mb-4 flex items-center gap-3">
+            <img
+              src="/icons/layer_icon.svg"
+              alt=""
+              className={cn(
+                "size-4 shrink-0 opacity-40",
+                canEdit && "opacity-35",
+              )}
+            />
+            <DropdownSelect
+              ariaLabel="Role"
+              className="flex-1"
+              disabled={!canEdit}
+              options={ROLE_SELECT_OPTIONS}
+              triggerClassName={cn(
+                "min-w-0 rounded-none border-0 bg-transparent p-0 text-xs text-[#D0D0D0] outline-none data-[size=default]:h-auto disabled:pointer-events-none disabled:opacity-100 disabled:[&_svg]:hidden [&_svg]:size-3 [&_svg]:text-white/40",
+                canEdit && "cursor-pointer",
+              )}
+              value={role}
+              onValueChange={onRoleChange}
+            />
+          </div>
+
+          <div
+            className={cn(
+              "mb-4 h-px bg-[#444] transition",
+              canEdit && "opacity-35",
+            )}
           />
+
+          <SummaryBlock
+            className={cn(canEdit && "opacity-35")}
+            iconSrc="/icons/teck_stack.svg"
+            label="Stacks"
+            chips={[
+              ["Frontend", stackSummary.frontend],
+              ["Backend", stackSummary.backend],
+              ["Mobile", stackSummary.mobile],
+              ["Infra", stackSummary.infra],
+              ["Other", stackSummary.other],
+            ]}
+          />
+          <SummaryBlock
+            className={cn("mt-4", canEdit && "opacity-35")}
+            iconSrc="/icons/project_type.svg"
+            label="Projects"
+            chips={[
+              ["OSS", projectSummary.openSource],
+              ["Personal", projectSummary.personal],
+              ["Work", projectSummary.work],
+            ]}
+          />
+
+          {error ? (
+            <p className="mt-5 rounded-md border border-red-400/20 bg-red-400/10 px-3 py-2 text-xs leading-5 text-red-100">
+              {error}
+            </p>
+          ) : null}
         </div>
-
-        <div
-          className={cn(
-            "mb-4 h-px bg-[#444] transition",
-            canEdit && "opacity-35",
-          )}
-        />
-
-        <SummaryBlock
-          className={cn(canEdit && "opacity-35")}
-          iconSrc="/icons/teck_stack.svg"
-          label="Stacks"
-          chips={[
-            ["Frontend", stackSummary.frontend],
-            ["Backend", stackSummary.backend],
-            ["Mobile", stackSummary.mobile],
-            ["Infra", stackSummary.infra],
-            ["Other", stackSummary.other],
-          ]}
-        />
-        <SummaryBlock
-          className={cn("mt-4", canEdit && "opacity-35")}
-          iconSrc="/icons/project_type.svg"
-          label="Projects"
-          chips={[
-            ["OSS", projectSummary.openSource],
-            ["Personal", projectSummary.personal],
-            ["Work", projectSummary.work],
-          ]}
-        />
-
-        {error ? (
-          <p className="mt-5 rounded-md border border-red-400/20 bg-red-400/10 px-3 py-2 text-xs leading-5 text-red-100">
-            {error}
-          </p>
-        ) : null}
       </div>
     </aside>
   );
