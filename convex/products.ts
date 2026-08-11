@@ -9,6 +9,7 @@ import {
   canViewProduct,
   requireProductEditor,
 } from "./application/products/productAccess";
+import { resolveProfileImage } from "./application/profile/resolveProfileImage";
 import {
   MAX_PRODUCT_TECHNOLOGIES,
   normalizeContent,
@@ -174,14 +175,17 @@ export const listPublic = query({
       if (!author || author.isPublic === false) {
         continue;
       }
-      const logo = await resolveProductLogo(ctx, product);
+      const [authorImage, logo] = await Promise.all([
+        resolveProfileImage(ctx, author),
+        resolveProductLogo(ctx, product),
+      ]);
 
       products.push({
         _id: product._id,
         author: {
           _id: author._id,
           company: author.company,
-          image: author.image,
+          image: authorImage,
           name: author.name,
           username: author.username,
         },
