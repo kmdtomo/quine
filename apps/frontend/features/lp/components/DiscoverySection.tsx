@@ -90,9 +90,7 @@ export function DiscoverySection() {
           </RevealOnScroll>
           <RevealOnScroll delay={180}>
             <p className={styles.lead}>
-              Pick the technologies you care about. Quine surfaces the{" "}
-              <strong>products built with them</strong> and the{" "}
-              <strong>engineers behind them</strong>.
+              技術スタック起点でプロダクト、エンジニアを探索することができます。
             </p>
           </RevealOnScroll>
         </div>

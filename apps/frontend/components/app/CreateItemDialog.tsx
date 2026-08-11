@@ -41,7 +41,7 @@ export function CreateItemDialog({
                 className="mb-6 flex items-center justify-center gap-4 text-[48px] leading-[1.2] font-bold text-white max-sm:text-4xl"
                 id="create-item-title"
               >
-                <span className="motion-safe:animate-in motion-safe:slide-in-from-left-24 motion-safe:fade-in-0 motion-safe:duration-[400ms]">
+                <span className="text-[#07DE81] motion-safe:animate-in motion-safe:slide-in-from-left-24 motion-safe:fade-in-0 motion-safe:duration-[400ms]">
                   Upload
                 </span>
                 <span className="motion-safe:animate-in motion-safe:slide-in-from-right-24 motion-safe:fade-in-0 motion-safe:duration-[400ms]">
@@ -53,20 +53,17 @@ export function CreateItemDialog({
                 id="create-item-description"
               >
                 <p className="text-sm leading-[1.6] text-[#D0D0D0]">
-                  Visualize your <strong className="font-bold text-[#07DE81]">tech stack</strong>,{" "}
-                  <strong className="font-bold text-[#07DE81]">projects</strong>, and{" "}
-                  <strong className="font-bold text-[#07DE81]">blog posts</strong> to showcase your engineering
-                  skills to the world.
+                  技術スタック、プロジェクト、ブログ記事をひとつにまとめ、エンジニアとして何ができるかを伝えます。
                 </p>
                 <p className="mt-2 text-sm leading-[1.6] text-[#D0D0D0]">
-                  Share your value, expand your network, and accelerate your career.
+                  自分の価値を共有し、つながりとキャリアの可能性を広げましょう。
                 </p>
               </div>
             </div>
 
             <div className="mx-auto grid max-w-[640px] grid-cols-2 gap-12 max-sm:grid-cols-1 max-sm:gap-6">
               <CreateCard
-                description="Add or edit your tech stack"
+                description="技術スタックを追加・編集"
                 href={techStackHref}
                 imageAlt="TechStack"
                 imageSrc="/lp/create-item-tech-stack-v3.webp"
@@ -75,7 +72,7 @@ export function CreateItemDialog({
                 onNavigate={() => onOpenChange(false)}
               />
               <CreateCard
-                description="Create or edit your products"
+                description="プロダクトを作成・編集"
                 href={productHref}
                 imageAlt="Product"
                 imageSrc="/lp/create-item-product-circuit-plane-c.webp"

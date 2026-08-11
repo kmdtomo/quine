@@ -3,46 +3,46 @@ import { ConvexError } from "convex/values";
 export function getProfileErrorMessage(error: unknown): string {
   switch (readConvexErrorCode(error)) {
     case "PROFILE_NAME_REQUIRED":
-      return "Display name is required.";
+      return "表示名を入力してください。";
     case "PROFILE_NAME_TOO_LONG":
-      return "Display name is too long.";
+      return "表示名は80文字以内で入力してください。";
     case "PROFILE_ROLE_REQUIRED":
-      return "Role is required.";
+      return "Roleを入力してください。";
     case "PROFILE_ROLE_TOO_LONG":
-      return "Role is too long.";
+      return "Roleは80文字以内で入力してください。";
     case "PROFILE_COMPANY_REQUIRED":
-      return "Company is required.";
+      return "Companyを入力してください。";
     case "PROFILE_COMPANY_TOO_LONG":
-      return "Company is too long.";
+      return "Companyは100文字以内で入力してください。";
     case "PROFILE_BIO_TOO_LONG":
-      return "Bio must be 120 characters or fewer.";
+      return "Bioは120文字以内で入力してください。";
     case "PROFILE_FILE_TOO_LARGE":
-      return "Image must be 6MB or smaller.";
+      return "画像は6MB以下にしてください。";
     case "PROFILE_INVALID_FILE_TYPE":
-      return "Use a JPEG, PNG, WebP, or GIF image.";
+      return "JPEG、PNG、WebP、GIF形式の画像を選択してください。";
     case "PROFILE_FILE_NOT_FOUND":
-      return "The uploaded image expired. Choose it again.";
+      return "アップロードした画像の有効期限が切れました。もう一度選択してください。";
     case "PROFILE_INVALID_BANNER":
-      return "Choose a banner from the available gallery.";
+      return "用意された画像からバナーを選択してください。";
     case "PROFILE_TOO_MANY_SOCIAL_LINKS":
-      return "You can add up to four social links.";
+      return "ソーシャルリンクは4件まで追加できます。";
     case "PROFILE_INVALID_SOCIAL_PLATFORM":
-      return "Choose a supported social platform.";
+      return "対応しているソーシャルサービスを選択してください。";
     case "PROFILE_INVALID_SOCIAL_URL":
-      return "Social links must use a valid http or https URL.";
+      return "正しいhttpまたはhttpsのURLを入力してください。";
     default:
-      return "Could not save profile.";
+      return "プロフィールを保存できませんでした。";
   }
 }
 
 export function getProductErrorMessage(error: unknown): string {
   void error;
-  return "Could not create product.";
+  return "プロダクトを作成できませんでした。";
 }
 
 export function getConnectionErrorMessage(error: unknown): string {
   void error;
-  return "Could not add connection.";
+  return "つながりを追加できませんでした。";
 }
 
 function readConvexErrorCode(error: unknown): string | null {

@@ -158,7 +158,7 @@ export function UsersContent({ preloadedUsers }: UsersContentProps) {
 
       {technologyDialogOpen ? (
         <TechnologyFilterDialog
-          description="Select every technology that an engineer must use."
+          description="選択したすべての技術を使用しているエンジニアに絞り込みます。"
           selectedTechnologyKeys={selectedTechnologyKeys}
           title="Filter engineers by tech stack"
           onApply={setSelectedTechnologyKeys}

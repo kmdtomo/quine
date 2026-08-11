@@ -152,7 +152,7 @@ export function ProductAiAssistantShell({
       return;
     }
     if (productId === undefined && draftKey === undefined) {
-      setLocalError("Reload this page to restore the product draft.");
+      setLocalError("ページを再読み込みして、プロダクトの下書きを復元してください。");
       return;
     }
 
@@ -185,7 +185,7 @@ export function ProductAiAssistantShell({
       setAttachments([]);
     } catch (unknownError: unknown) {
       setLocalError(
-        getProductErrorMessage(unknownError, "Could not send message."),
+        getProductErrorMessage(unknownError, "メッセージを送信できませんでした。"),
       );
     } finally {
       setStarting(false);
@@ -223,7 +223,7 @@ export function ProductAiAssistantShell({
       });
       locallyAppliedProposalIdsRef.current.delete(proposal._id);
     } catch (unknownError: unknown) {
-      setLocalError(getMutationErrorMessage(unknownError, "Could not apply proposal."));
+      setLocalError(getMutationErrorMessage(unknownError, "提案を適用できませんでした。"));
     } finally {
       setResolvingProposalId(null);
     }
@@ -239,7 +239,7 @@ export function ProductAiAssistantShell({
       });
     } catch (unknownError: unknown) {
       setLocalError(
-        getMutationErrorMessage(unknownError, "Could not discard proposal."),
+        getMutationErrorMessage(unknownError, "提案を破棄できませんでした。"),
       );
     } finally {
       setResolvingProposalId(null);
@@ -255,17 +255,17 @@ export function ProductAiAssistantShell({
     }
 
     if (!file.type.startsWith("image/")) {
-      setLocalError("Only image attachments are supported right now.");
+      setLocalError("現在添付できるのは画像ファイルだけです。");
       input.value = "";
       return;
     }
     if (file.size > MAX_ATTACHMENT_BYTES) {
-      setLocalError("Image attachment must be 6MB or smaller.");
+      setLocalError("添付画像は6MB以下にしてください。");
       input.value = "";
       return;
     }
     if (attachments.length >= MAX_ATTACHMENTS) {
-      setLocalError(`Attach at most ${MAX_ATTACHMENTS} images.`);
+      setLocalError(`添付できる画像は${MAX_ATTACHMENTS}枚までです。`);
       input.value = "";
       return;
     }
@@ -290,7 +290,7 @@ export function ProductAiAssistantShell({
       pendingIdempotencyKeyRef.current = null;
       setLocalError(null);
     } catch {
-      setLocalError("Could not upload that image.");
+      setLocalError("画像をアップロードできませんでした。");
     } finally {
       setUploading(false);
       input.value = "";
@@ -311,7 +311,7 @@ export function ProductAiAssistantShell({
       await retryRun({ runId: latestRun._id });
     } catch (unknownError: unknown) {
       setLocalError(
-        getMutationErrorMessage(unknownError, "Could not retry Product AI."),
+        getMutationErrorMessage(unknownError, "Product AIを再実行できませんでした。"),
       );
     } finally {
       setStarting(false);
@@ -471,7 +471,7 @@ export function ProductAiAssistantShell({
           <div className="rounded-[14px] border border-white/[0.08] bg-black/30 p-2 transition focus-within:border-[#07DE81]/40">
             <textarea
               className="max-h-32 min-h-10 w-full resize-none bg-transparent px-2 py-1 text-sm text-white outline-none placeholder:text-[#777777]"
-              placeholder="Send a message..."
+              placeholder="メッセージを入力..."
               rows={2}
               value={message}
               onChange={(event) => {
@@ -773,17 +773,17 @@ function getMutationErrorMessage(unknownError: unknown, fallback: string) {
 function getRunErrorMessage(errorCode: string | undefined) {
   const messages: Record<string, string> = {
     PRODUCT_AI_ATTACHMENT_UNAVAILABLE:
-      "An attachment is no longer available. Send the request again with a new upload.",
+      "添付ファイルを利用できません。もう一度アップロードして送信してください。",
     PRODUCT_AI_ATTACHMENT_UNSUPPORTED:
-      "One of the attachments is not a supported image.",
+      "対応していない形式の画像が含まれています。",
     PRODUCT_AI_CONFIGURATION_ERROR:
-      "Product AI is not configured. Please contact the administrator.",
+      "Product AIが設定されていません。管理者にお問い合わせください。",
     PRODUCT_AI_CONTEXT_UNAVAILABLE:
-      "The Product AI context could not be loaded.",
+      "Product AIに必要な情報を読み込めませんでした。",
     PRODUCT_AI_EXECUTION_FAILED:
-      "Product AI could not complete this request.",
+      "Product AIがリクエストを完了できませんでした。",
   };
-  return messages[errorCode ?? ""] ?? "Product AI could not complete this request.";
+  return messages[errorCode ?? ""] ?? "Product AIがリクエストを完了できませんでした。";
 }
 
 function normalizeProductAiContext(context: ProductAiProductContext) {

@@ -3,7 +3,10 @@ import { ConvexError } from "convex/values";
 import type { Doc, Id } from "../../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../../_generated/server";
 import { consumeUploadIntent } from "../files/consumeUploadIntent";
-import { MAX_PRODUCT_SCREENSHOTS } from "./productAssetLimits";
+import {
+  MAX_PRODUCT_CONTENT_IMAGES,
+  MAX_PRODUCT_SCREENSHOTS,
+} from "./productAssetLimits";
 
 const MAX_PRODUCT_IMAGE_BYTES = 6 * 1024 * 1024;
 
@@ -14,6 +17,20 @@ export type ResolvedProductScreenshot = {
   storageId: Id<"_storage">;
   url: string;
 };
+
+export type ProductContentImageAssetInput = {
+  assetKey: string;
+  storageId: Id<"_storage">;
+};
+
+export type ResolvedProductContentImage = ProductContentImageAssetInput & {
+  url: string;
+};
+
+const PRODUCT_CONTENT_IMAGE_ASSET_KEY_PATTERN = /^[A-Za-z0-9_-]{1,80}$/;
+const PRODUCT_CONTENT_IMAGE_MARKDOWN_PATTERN =
+  /^!\[[^\]\n]*\]\(quine-asset:([A-Za-z0-9_-]{1,80})\)\s*$/gm;
+const MAX_PRODUCT_CONTENT_IMAGE_MAPPINGS = MAX_PRODUCT_CONTENT_IMAGES * 2;
 
 export async function resolveProductLogo(
   ctx: ProductMediaCtx,
@@ -58,6 +75,35 @@ export async function resolveProductMedia(
         ? screenshotAssets.map((asset) => asset.url)
         : product.screenshots,
   };
+}
+
+export async function resolveProductContentImages(
+  ctx: ProductMediaCtx,
+  productId: Id<"products">,
+) {
+  const rows = await ctx.db
+    .query("productAssets")
+    .withIndex("by_product_kind_order", (q) =>
+      q.eq("productId", productId).eq("kind", "content_image"),
+    )
+    .take(MAX_PRODUCT_CONTENT_IMAGES);
+  const assets: ResolvedProductContentImage[] = [];
+
+  for (const row of rows) {
+    if (row.assetKey === undefined) {
+      continue;
+    }
+    const url = await ctx.storage.getUrl(row.storageId);
+    if (url !== null) {
+      assets.push({
+        assetKey: row.assetKey,
+        storageId: row.storageId,
+        url,
+      });
+    }
+  }
+
+  return assets;
 }
 
 export async function requireProductImageStorage(
@@ -210,6 +256,177 @@ export async function syncProductScreenshots(
   }
 }
 
+export async function syncProductContentImages(
+  ctx: MutationCtx,
+  productId: Id<"products">,
+  userId: Id<"users">,
+  content: string,
+  requestedAssets: ProductContentImageAssetInput[],
+) {
+  if (requestedAssets.length > MAX_PRODUCT_CONTENT_IMAGE_MAPPINGS) {
+    throw new ConvexError({
+      code: "TOO_MANY_FILES",
+      message: "The content image mapping limit was exceeded.",
+    });
+  }
+  const referencedAssetKeys = getReferencedProductContentImageKeys(content);
+  if (referencedAssetKeys.length > MAX_PRODUCT_CONTENT_IMAGES) {
+    throw new ConvexError({
+      code: "TOO_MANY_FILES",
+      message: `A product can have at most ${MAX_PRODUCT_CONTENT_IMAGES} content images.`,
+    });
+  }
+
+  const requestedByAssetKey = new Map<
+    string,
+    ProductContentImageAssetInput
+  >();
+  const requestedStorageIds = new Set<Id<"_storage">>();
+  for (const asset of requestedAssets) {
+    if (!PRODUCT_CONTENT_IMAGE_ASSET_KEY_PATTERN.test(asset.assetKey)) {
+      throw new ConvexError({
+        code: "INVALID_INPUT",
+        message: "The content image key is invalid.",
+      });
+    }
+    if (
+      requestedByAssetKey.has(asset.assetKey) ||
+      requestedStorageIds.has(asset.storageId)
+    ) {
+      throw new ConvexError({
+        code: "INVALID_INPUT",
+        message: "Content image mappings must be unique.",
+      });
+    }
+    requestedByAssetKey.set(asset.assetKey, asset);
+    requestedStorageIds.add(asset.storageId);
+  }
+
+  const currentRows = await ctx.db
+    .query("productAssets")
+    .withIndex("by_product_kind_order", (q) =>
+      q.eq("productId", productId).eq("kind", "content_image"),
+    )
+    .take(MAX_PRODUCT_CONTENT_IMAGES + 1);
+  const currentByAssetKey = new Map<
+    string,
+    (typeof currentRows)[number]
+  >();
+  for (const row of currentRows) {
+    if (
+      row.assetKey === undefined ||
+      currentByAssetKey.has(row.assetKey)
+    ) {
+      throw new ConvexError({
+        code: "INVALID_PRODUCT_ASSET",
+        message: "The product has an invalid content image mapping.",
+      });
+    }
+    currentByAssetKey.set(row.assetKey, row);
+  }
+
+  const referencedSet = new Set(referencedAssetKeys);
+  for (const [index, assetKey] of referencedAssetKeys.entries()) {
+    const current = currentByAssetKey.get(assetKey);
+    const requested = requestedByAssetKey.get(assetKey);
+    const order = index + 1;
+
+    if (current !== undefined) {
+      if (
+        requested !== undefined &&
+        requested.storageId !== current.storageId
+      ) {
+        throw new ConvexError({
+          code: "INVALID_INPUT",
+          message: "An existing content image key cannot be reassigned.",
+        });
+      }
+      if (current.order !== order) {
+        await ctx.db.patch("productAssets", current._id, { order });
+      }
+      continue;
+    }
+
+    if (requested === undefined) {
+      throw new ConvexError({
+        code: "CONTENT_IMAGE_NOT_FOUND",
+        message: "A referenced content image could not be found.",
+      });
+    }
+
+    const existingReference = await ctx.db
+      .query("productAssets")
+      .withIndex("by_storage", (q) => q.eq("storageId", requested.storageId))
+      .first();
+    if (existingReference !== null) {
+      throw new ConvexError({
+        code: "PRODUCT_ASSET_IN_USE",
+        message: "This image is already attached to a product.",
+      });
+    }
+    await requireProductStorageOwnership(ctx, productId, requested.storageId);
+    const metadata = await requireProductImageStorage(
+      ctx,
+      requested.storageId,
+    );
+    await consumeUploadIntent(ctx, {
+      consumptionTarget: { kind: "product", productId },
+      purpose: "product_content_image",
+      storageId: requested.storageId,
+      userId,
+    });
+    await ctx.db.insert("productAssets", {
+      assetKey,
+      createdAt: Date.now(),
+      createdBy: userId,
+      kind: "content_image",
+      mimeType: metadata.contentType,
+      order,
+      productId,
+      storageId: requested.storageId,
+    });
+  }
+
+  for (const row of currentRows) {
+    if (row.assetKey !== undefined && referencedSet.has(row.assetKey)) {
+      continue;
+    }
+    await ctx.db.delete("productAssets", row._id);
+    await deleteProductStorageIfUnreferenced(ctx, row.storageId);
+  }
+
+  for (const requested of requestedAssets) {
+    if (
+      referencedSet.has(requested.assetKey) ||
+      currentByAssetKey.has(requested.assetKey)
+    ) {
+      continue;
+    }
+    await consumeUploadIntent(ctx, {
+      consumptionTarget: { kind: "product", productId },
+      purpose: "product_content_image",
+      storageId: requested.storageId,
+      userId,
+    });
+    await deleteProductStorageIfUnreferenced(ctx, requested.storageId);
+  }
+}
+
+function getReferencedProductContentImageKeys(content: string) {
+  const keys: string[] = [];
+  const seen = new Set<string>();
+
+  for (const match of content.matchAll(PRODUCT_CONTENT_IMAGE_MARKDOWN_PATTERN)) {
+    const assetKey = match[1];
+    if (assetKey !== undefined && !seen.has(assetKey)) {
+      seen.add(assetKey);
+      keys.push(assetKey);
+    }
+  }
+
+  return keys;
+}
+
 export async function deleteProductMedia(
   ctx: MutationCtx,
   product: Doc<"products">,
@@ -219,15 +436,22 @@ export async function deleteProductMedia(
     storageIds.add(product.logoStorageId);
   }
 
-  const screenshotRows = await ctx.db
-    .query("productAssets")
-    .withIndex("by_product_kind_order", (q) =>
-      q.eq("productId", product._id).eq("kind", "screenshot"),
-    )
-    .take(MAX_PRODUCT_SCREENSHOTS + 1);
-  for (const row of screenshotRows) {
-    storageIds.add(row.storageId);
-    await ctx.db.delete("productAssets", row._id);
+  const assetKinds = ["screenshot", "content_image"] as const;
+  for (const kind of assetKinds) {
+    const assetRows = await ctx.db
+      .query("productAssets")
+      .withIndex("by_product_kind_order", (q) =>
+        q.eq("productId", product._id).eq("kind", kind),
+      )
+      .take(
+        kind === "screenshot"
+          ? MAX_PRODUCT_SCREENSHOTS + 1
+          : MAX_PRODUCT_CONTENT_IMAGES + 1,
+      );
+    for (const row of assetRows) {
+      storageIds.add(row.storageId);
+      await ctx.db.delete("productAssets", row._id);
+    }
   }
   for (const storageId of storageIds) {
     await deleteProductStorageIfUnreferenced(ctx, storageId);

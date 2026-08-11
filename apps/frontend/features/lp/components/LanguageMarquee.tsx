@@ -104,7 +104,7 @@ export function LanguageMarquee() {
   return (
     <section
       className={styles.marquee}
-      aria-label="Supported technologies. Drag horizontally to browse."
+      aria-label="対応技術。横方向にドラッグして閲覧できます。"
     >
       <div
         className={styles.marqueeViewport}

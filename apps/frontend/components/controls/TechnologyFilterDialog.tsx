@@ -110,11 +110,11 @@ export function TechnologyFilterDialog({
           <div className="flex min-h-0 flex-1 flex-col">
             <div className="flex items-center gap-3 border-b border-white/[0.05] px-5 py-4">
               <FilterSearchInput
-                ariaLabel="Search technologies"
+                ariaLabel="技術を検索"
                 className="min-w-0"
-                clearAriaLabel="Clear technology search"
+                clearAriaLabel="技術の検索をクリア"
                 inputClassName="border-white/[0.06]"
-                placeholder="Search technologies..."
+                placeholder="技術を検索..."
                 shortcut
                 value={search}
                 onValueChange={setSearch}
@@ -234,7 +234,7 @@ export function TechnologyFilterDialog({
                       No technologies found
                     </h3>
                     <p className="max-w-[280px] text-xs leading-5">
-                      Nothing matched &quot;{search.trim()}&quot;.
+                      「{search.trim()}」に一致する技術はありません。
                     </p>
                   </div>
                 )}

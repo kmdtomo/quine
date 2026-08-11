@@ -15,6 +15,8 @@ import { $insertList, $removeList } from "@lexical/list";
 import { $setBlocksType } from "@lexical/selection";
 import { $createHeadingNode, $createQuoteNode } from "@lexical/rich-text";
 
+import { $isProductContentImageNode } from "./components/ProductContentImageNode";
+
 export type ProductContentBlockType =
   | "paragraph"
   | "heading1"
@@ -23,11 +25,15 @@ export type ProductContentBlockType =
   | "bulletList"
   | "numberList"
   | "quote"
-  | "code";
+  | "code"
+  | "image";
 
 export function applyProductContentBlockType(
   type: ProductContentBlockType,
 ): boolean {
+  if (type === "image") {
+    return false;
+  }
   const selection = $getSelection();
   if (!$isRangeSelection(selection)) {
     return false;
@@ -73,6 +79,29 @@ export function applyProductContentBlockType(
   return true;
 }
 
+export function getProductContentBlockKey(
+  editor: LexicalEditor,
+  blockElement: HTMLElement,
+) {
+  return editor.getEditorState().read(
+    () => {
+      const blockNode = getTopLevelBlockNode(blockElement);
+      return blockNode?.getKey() ?? null;
+    },
+    { editor },
+  );
+}
+
+export function isProductContentImageBlock(
+  editor: LexicalEditor,
+  blockElement: HTMLElement,
+) {
+  return editor.getEditorState().read(
+    () => $isProductContentImageNode(getTopLevelBlockNode(blockElement)),
+    { editor },
+  );
+}
+
 export function insertProductContentBlockAfter(
   editor: LexicalEditor,
   blockElement: HTMLElement,
@@ -99,6 +128,14 @@ export function transformProductContentBlock(
   editor.update(() => {
     const blockNode = getTopLevelBlockNode(blockElement);
     if (blockNode === null) {
+      return;
+    }
+
+    if ($isProductContentImageNode(blockNode)) {
+      const paragraph = $createParagraphNode();
+      blockNode.replace(paragraph);
+      paragraph.select();
+      applyProductContentBlockType(type);
       return;
     }
 

@@ -109,8 +109,8 @@ export function ProductTechSelectionModal({
 
   const emptyTitle = normalizedSearch ? "No technologies found" : "Empty category";
   const emptyText = normalizedSearch
-    ? `Nothing matched "${search.trim()}". Try a different keyword.`
-    : "This category has no registered technologies.";
+    ? `「${search.trim()}」に一致する技術はありません。別のキーワードをお試しください。`
+    : "このカテゴリには登録されている技術がありません。";
 
   function handleCategoryChange(categoryKey: string) {
     setActiveCategoryKey(categoryKey);
@@ -146,7 +146,7 @@ export function ProductTechSelectionModal({
         onClick={onClose}
       />
       <section className="relative flex h-[min(760px,90vh)] w-full max-w-[1040px] flex-col overflow-hidden rounded-2xl bg-[#1A1A1A] shadow-[0_8px_24px_rgba(0,0,0,0.4),0_4px_8px_rgba(0,0,0,0.2)]">
-        <div className="min-h-0 flex-1">
+        <div className="flex min-h-0 flex-1 flex-col">
           <TechStackBrowsePanel
             activeCategoryKey={activeCategoryKey}
             categories={techStackCategories}

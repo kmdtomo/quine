@@ -89,7 +89,7 @@ export function ProductRepoImportModal({
             Select GitHub Repository
           </h2>
           <p className="mt-1 text-[13px] leading-[1.5] text-[#888888]">
-            Pick a repository and Quine will fill the basics from GitHub.
+            リポジトリを選ぶと、GitHubの情報から基本項目を入力します。
           </p>
         </div>
       </header>
@@ -121,7 +121,7 @@ export function ProductRepoImportModal({
                 <input
                   type="search"
                   className="min-w-0 flex-1 bg-transparent text-[13px] text-white outline-none placeholder:text-[#666666]"
-                  placeholder="Search repositories..."
+                  placeholder="リポジトリを検索..."
                   value={search}
                   onChange={(event) => setSearch(event.currentTarget.value)}
                 />
@@ -132,7 +132,7 @@ export function ProductRepoImportModal({
               {loading ? (
                 <RepositoryStatus
                   title="Loading repositories..."
-                  text="Reading repositories available to your GitHub App installation."
+                  text="GitHub Appで参照できるリポジトリを読み込んでいます。"
                 />
               ) : error ? (
                 <RepositoryStatus title="Could not load repositories" text={error} />
@@ -141,8 +141,8 @@ export function ProductRepoImportModal({
                   title="No repositories found"
                   text={
                     repositories.length === 0
-                      ? "This GitHub App installation does not expose any repositories yet."
-                      : "No repositories matched your search."
+                      ? "このGitHub Appから参照できるリポジトリはまだありません。"
+                      : "検索に一致するリポジトリはありません。"
                   }
                 />
               ) : (
@@ -163,7 +163,7 @@ export function ProductRepoImportModal({
 
       <footer className="flex items-center justify-between gap-4 border-t border-white/[0.06] px-6 py-3.5 max-sm:flex-col-reverse max-sm:items-stretch max-sm:text-center">
         <span className="text-[11px] text-[#666666]">
-          Reads README and dependency files only - never writes to GitHub.
+          READMEと依存関係ファイルだけを読み取り、GitHubへの書き込みは行いません。
         </span>
         <button
           type="button"
@@ -193,8 +193,7 @@ function GitHubInstallState({
         Connect GitHub App
       </h3>
       <p className="mx-auto mt-2 max-w-[44ch] text-sm leading-6 text-[#888888]">
-        Quine does not have a verified GitHub App connection yet. If you
-        already installed Quine, reconnect it to list your repositories.
+        確認済みのGitHub App連携がありません。すでにQuineをインストールしている場合は、再接続するとリポジトリを表示できます。
       </p>
       <div className="mt-5 flex flex-col items-center gap-2">
         <a
@@ -304,7 +303,7 @@ function formatUpdatedAt(value: string) {
   if (Number.isNaN(date.getTime())) {
     return value;
   }
-  return `Updated ${date.toLocaleDateString("en-US", {
+  return `更新日 ${date.toLocaleDateString("ja-JP", {
     month: "short",
     day: "numeric",
     year: "numeric",

@@ -9,6 +9,8 @@ import {
   canViewProduct,
   requireProductEditor,
 } from "./application/products/productAccess";
+import { resolveProductLogo } from "./application/products/productAssets";
+import { MAX_PRODUCT_TECHNOLOGIES } from "./application/products/productInput";
 import { addProductTechnology } from "./application/productTechnologies/addProductTechnology";
 import { MAX_PRODUCT_TECHNOLOGY_RELATIONS } from "./application/productTechnologies/productTechnologyLimits";
 import { reorderProductTechnologies } from "./application/productTechnologies/reorderProductTechnologies";
@@ -19,8 +21,6 @@ import { normalizeUsername } from "./lib/username";
 const MAX_PUBLIC_PRODUCTS = 60;
 const MAX_PRODUCT_RELATIONSHIPS_TO_SCAN = 240;
 const MAX_ENGINEER_RELATIONSHIPS_TO_SCAN = 500;
-const MAX_PRODUCT_TECHNOLOGIES = 7;
-
 const projectTypeValidator = v.union(
   v.literal("personal"),
   v.literal("work"),
@@ -176,7 +176,7 @@ export const getPublicDetail = query({
             username,
           },
           content: product.content,
-          logo: product.logo,
+          logo: (await resolveProductLogo(ctx, product)) ?? undefined,
           name: product.name,
           projectType: product.projectType,
           slug: product.slug,

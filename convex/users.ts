@@ -11,6 +11,7 @@ import {
 import {
   completeProfileOnboarding as completeProfileOnboardingUseCase,
 } from "./application/profile/completeProfileOnboarding";
+import { MAX_PRODUCT_TECHNOLOGIES } from "./application/products/productInput";
 import { getSafeStoredSocialLinks } from "./application/profile/socialLinks";
 import { resolveProductLogo } from "./application/products/productAssets";
 import { getCurrentUser, requireUser } from "./lib/auth";
@@ -19,7 +20,6 @@ import { normalizeUsername } from "./lib/username";
 const MAX_PROFILE_TECHNOLOGIES = 60;
 const MAX_PROFILE_PRODUCTS = 6;
 const MAX_PROFILE_CONNECTIONS = 12;
-const MAX_PRODUCT_TECHNOLOGIES = 6;
 const MAX_CONNECTION_TECHNOLOGIES = 6;
 const MAX_PUBLIC_USERS = 60;
 const MAX_PUBLIC_USER_TECHNOLOGIES = 60;

@@ -16,6 +16,11 @@ declare module "@auth/core/types" {
 export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
   providers: [
     GitHub({
+      authorization: {
+        params: {
+          prompt: "select_account",
+        },
+      },
       profile(profile) {
         return {
           id: profile.id.toString(),

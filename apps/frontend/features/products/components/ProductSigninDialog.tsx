@@ -32,7 +32,7 @@ export function ProductSigninDialog({
     try {
       await signIn("github", { redirectTo });
     } catch {
-      setError("Could not start GitHub sign in. Please try again.");
+      setError("GitHubログインを開始できませんでした。もう一度お試しください。");
       setSigningIn(false);
     }
   }
@@ -68,8 +68,7 @@ export function ProductSigninDialog({
         Explore this product
       </h2>
       <p className="mt-2 text-sm leading-6 text-white/50">
-        Continue with GitHub to open this product and discover more work built
-        with the same stack.
+        GitHubで続行すると、このプロダクトを開き、同じ技術スタックでつくられた他の事例も探せます。
       </p>
 
       <button
@@ -85,7 +84,7 @@ export function ProductSigninDialog({
       {error ? <p className="mt-4 text-xs text-red-300">{error}</p> : null}
 
       <p className="mt-5 text-center text-[11px] leading-5 text-white/40">
-        Quine only uses your public GitHub profile to identify you.
+        Quineは本人確認のために公開GitHubプロフィールだけを使用します。
       </p>
     </GlassModal>
   );

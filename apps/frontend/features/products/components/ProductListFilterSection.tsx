@@ -55,8 +55,8 @@ export function ProductListFilterSection({
     <ListFilterControls>
       <ListFilterRow>
         <FilterSearchInput
-          ariaLabel="Search products"
-          placeholder="Search products"
+          ariaLabel="プロダクトを検索"
+          placeholder="プロダクトを検索"
           shortcut
           shortcutEnabled={searchShortcutEnabled}
           value={search}

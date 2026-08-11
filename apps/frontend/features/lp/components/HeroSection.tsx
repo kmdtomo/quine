@@ -49,7 +49,7 @@ export function HeroSection({ onSignupOpen }: { onSignupOpen: () => void }) {
           </RevealOnScroll>
           <RevealOnScroll delay={180}>
             <p className={styles.heroSubtitle}>
-              Show what you ship. Discover who&rsquo;s shipping it.
+              技術スタック起点のエンジニアポートフォリオ
             </p>
           </RevealOnScroll>
           <RevealOnScroll delay={300}>

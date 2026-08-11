@@ -11,6 +11,7 @@ export const uploadIntentPurpose = v.union(
   v.literal("profile_banner"),
   v.literal("product_logo"),
   v.literal("product_screenshot"),
+  v.literal("product_content_image"),
   v.literal("product_ai_attachment"),
 );
 
@@ -56,6 +57,7 @@ export function isAllowedUploadContentType(
       );
     case "product_logo":
     case "product_screenshot":
+    case "product_content_image":
     case "product_ai_attachment":
       return contentType.startsWith("image/");
   }

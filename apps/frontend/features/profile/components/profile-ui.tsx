@@ -37,24 +37,6 @@ export function EmptyState({
   );
 }
 
-export function ProductLogo({
-  logo,
-  name,
-}: {
-  logo: string | undefined;
-  name: string;
-}) {
-  return (
-    <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-md bg-[#333] text-sm font-bold text-white">
-      {logo ? (
-        <img src={logo} alt="" className="size-full object-cover" />
-      ) : (
-        name[0]
-      )}
-    </div>
-  );
-}
-
 export function TechBadges({
   compact = false,
   technologies,

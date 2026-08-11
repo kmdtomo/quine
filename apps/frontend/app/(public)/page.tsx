@@ -4,7 +4,7 @@ import { LpView } from "@/features/lp/components/LpView";
 
 export const metadata: Metadata = {
   title: "Quine — Built in stack. Found by stack.",
-  description: "Show what you ship. Discover who's shipping it.",
+  description: "技術スタック起点のエンジニアポートフォリオ",
 };
 
 export default function LandingPage() {

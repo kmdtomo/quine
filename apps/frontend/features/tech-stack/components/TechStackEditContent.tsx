@@ -52,18 +52,18 @@ type TechStackEditContentProps = {
 
 const ERROR_MESSAGES: Record<string, string> = {
   authorization_failed:
-    "GitHub account or installation authorization could not be verified.",
+    "GitHubアカウントまたはGitHub App連携を確認できませんでした。",
   authorization_start_failed:
-    "GitHub authorization could not be started. Check the GitHub App configuration.",
+    "GitHub認証を開始できませんでした。GitHub Appの設定を確認してください。",
   invalid_oauth_callback:
-    "GitHub authorization expired or could not be verified.",
+    "GitHub認証の有効期限が切れたか、認証を確認できませんでした。",
   invalid_setup_callback:
-    "GitHub installation response expired or could not be verified.",
-  invalid_state: "GitHub did not return a valid installation response.",
-  missing_config: "GitHub App is not configured yet.",
-  missing_installation: "GitHub did not return an installation id.",
+    "GitHub App連携の有効期限が切れたか、連携を確認できませんでした。",
+  invalid_state: "GitHubから正しい連携情報を取得できませんでした。",
+  missing_config: "GitHub Appが設定されていません。",
+  missing_installation: "GitHub Appの連携IDを取得できませんでした。",
   organization_not_supported:
-    "Organization connections require secure renewable authorization. Choose your personal GitHub account for now.",
+    "Organizationとの連携には継続的な認証が必要です。現在は個人のGitHubアカウントを選択してください。",
 };
 
 const TOAST_PROMPT_MS = 8000;
@@ -249,8 +249,8 @@ export function TechStackEditContent({
 
   const emptyTitle = normalizedSearch ? "No technologies found" : "Empty category";
   const emptyText = normalizedSearch
-    ? `Nothing matched "${search.trim()}". Try a different keyword.`
-    : "This category has no registered technologies.";
+    ? `「${search.trim()}」に一致する技術はありません。別のキーワードをお試しください。`
+    : "このカテゴリには登録されている技術がありません。";
   const profileOnboardingHref = getProfileOnboardingHref(stack?.user.username);
   const viewerHomeHref = getViewerHomeHref({
     isAuthenticated: isAuthenticated && !authLoading,
@@ -324,7 +324,7 @@ export function TechStackEditContent({
           setModalError(
             getTechStackErrorMessage(
               unknownError,
-              "GitHub repository analysis failed.",
+              "GitHubリポジトリを分析できませんでした。",
             ),
           );
         });
@@ -368,7 +368,7 @@ export function TechStackEditContent({
       if (forcedModalOpen || onboarding) {
         router.replace(TECH_STACK_EDIT_HREF);
       }
-    }, "Could not complete onboarding.");
+    }, "初期設定を完了できませんでした。");
   };
 
   const handleManualOnboarding = () => {
@@ -389,7 +389,7 @@ export function TechStackEditContent({
         setModalError(
           getTechStackErrorMessage(
             unknownError,
-            "GitHub repository analysis could not be retried.",
+            "GitHubリポジトリの分析を再実行できませんでした。",
           ),
         );
       },
@@ -425,11 +425,11 @@ export function TechStackEditContent({
 
     await runSavedMutation(
       () => addTechnology({ technologyKey }),
-      "Could not add technology.",
+      "技術を追加できませんでした。",
     );
     showToast(
       {
-        message: `Added ${technology.name}`,
+        message: `${technology.name}を追加しました`,
         mode: "prompt",
         tone: "info",
       },
@@ -447,11 +447,11 @@ export function TechStackEditContent({
 
     await runSavedMutation(
       () => removeTechnology({ technologyKey }),
-      "Could not remove technology.",
+      "技術を削除できませんでした。",
     );
     showToast(
       {
-        message: `Removed ${removed.name}`,
+        message: `${removed.name}を削除しました`,
         mode: "undo",
         removed,
       },
@@ -485,10 +485,10 @@ export function TechStackEditContent({
         });
       }
       await reorderTechnologies({ technologyKeys: nextOrder });
-    }, "Could not restore technology.");
+    }, "技術を元に戻せませんでした。");
     showToast(
       {
-        message: `Restored ${removed.name}`,
+        message: `${removed.name}を元に戻しました`,
         mode: "prompt",
         tone: "success",
       },
@@ -502,7 +502,7 @@ export function TechStackEditContent({
   ) => {
     void runSavedMutation(
       () => setTechnologyYears({ technologyKey, years }),
-      "Could not update years.",
+      "経験年数を更新できませんでした。",
     );
   };
 
@@ -516,7 +516,7 @@ export function TechStackEditContent({
 
     void runSavedMutation(
       () => reorderTechnologies({ technologyKeys }),
-      "Could not reorder technologies.",
+      "技術の並び順を変更できませんでした。",
     );
   };
 
@@ -546,7 +546,7 @@ export function TechStackEditContent({
       return;
     }
     const keys = Array.from(panelCheckedKeys);
-    const label = panelYear >= 11 ? "10+ years" : `${panelYear}y`;
+    const label = panelYear >= 11 ? "10年以上" : `${panelYear}年`;
 
     void runSavedMutation(
       () =>
@@ -554,15 +554,13 @@ export function TechStackEditContent({
           technologyKeys: keys,
           years: panelYear,
         }),
-      "Could not set years.",
+      "経験年数を設定できませんでした。",
     );
     setPanelCheckedKeys(new Set());
     setPanelYear(null);
     showToast(
       {
-        message: `Set ${label} for ${keys.length} ${
-          keys.length === 1 ? "tech" : "techs"
-        }`,
+        message: `${keys.length}件の技術に${label}を設定しました`,
         mode: "prompt",
         tone: "success",
       },

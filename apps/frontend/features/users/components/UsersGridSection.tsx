@@ -44,16 +44,15 @@ export function UsersGridSection({
           </h2>
           <p className="text-xs text-[#999]">
             {isTruncated
-              ? "Search and filters currently cover the first 60 public engineers."
-              : "Try removing a stack or broadening your selection."}
+              ? "検索とフィルターの対象は、読み込まれた最初の60人です。"
+              : "スタックを外すか、条件を広げてください。"}
           </p>
         </section>
       )}
 
       {isTruncated ? (
         <p className="mt-4 text-center text-[11px] text-white/35">
-          Showing the first 60 public engineers. Search and filters apply to
-          this loaded set.
+          公開エンジニアは最初の60人を表示しています。検索とフィルターはこの範囲に適用されます。
         </p>
       ) : null}
     </>

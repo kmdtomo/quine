@@ -4,8 +4,7 @@ import { UsersView } from "@/features/users/components/UsersView";
 
 export const metadata: Metadata = {
   title: "Discover Engineers — Quine",
-  description:
-    "Find engineers to work with by role and the technologies they use.",
+  description: "技術スタックを起点にエンジニアを探せます。",
 };
 
 export default function UsersPage() {

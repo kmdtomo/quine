@@ -21,11 +21,17 @@ import { cn } from "@/lib/utils";
 
 import {
   duplicateProductContentBlock,
+  getProductContentBlockKey,
   insertProductContentBlockAfter,
+  isProductContentImageBlock,
   removeProductContentBlock,
   transformProductContentBlock,
   type ProductContentBlockType,
 } from "../product-content-editor-actions";
+import {
+  OPEN_PRODUCT_CONTENT_IMAGE_PICKER_COMMAND,
+  REMOVE_PRODUCT_CONTENT_IMAGE_COMMAND,
+} from "../product-content-image-command";
 import {
   ProductContentBlockTypeMenu,
   productContentBlockOptions,
@@ -43,6 +49,7 @@ export function ProductContentBlockControls({
   const menuRef = useRef<HTMLDivElement>(null);
   const targetLineRef = useRef<HTMLDivElement>(null);
   const [blockElement, setBlockElement] = useState<HTMLElement | null>(null);
+  const [blockIsImage, setBlockIsImage] = useState(false);
   const [insertMenuOpen, setInsertMenuOpen] = useState(false);
   const [insertMenuActiveIndex, setInsertMenuActiveIndex] = useState(0);
   const [blockMenuOpen, setBlockMenuOpen] = useState(false);
@@ -89,6 +96,18 @@ export function ProductContentBlockControls({
 
   function selectInsertBlock(type: ProductContentBlockType) {
     if (blockElement === null) {
+      return;
+    }
+
+    if (type === "image") {
+      const nodeKey = getProductContentBlockKey(editor, blockElement);
+      if (nodeKey !== null) {
+        editor.dispatchCommand(OPEN_PRODUCT_CONTENT_IMAGE_PICKER_COMMAND, {
+          mode: "after",
+          nodeKey,
+        });
+      }
+      setInsertMenuOpen(false);
       return;
     }
 
@@ -152,12 +171,17 @@ export function ProductContentBlockControls({
           return;
         }
         setBlockElement(element);
+        setBlockIsImage(
+          element === null
+            ? false
+            : isProductContentImageBlock(editor, element),
+        );
       }}
       menuComponent={
         <div
           ref={menuRef}
           className={cn(
-            "absolute top-0 left-0 z-30 flex items-center rounded-full border border-white/[0.08] bg-[#1D1D1D] p-0.5 text-[#909090] opacity-0 shadow-lg shadow-black/30 transition-opacity hover:opacity-100 focus-within:opacity-100",
+            "absolute top-0 left-0 z-30 -ml-[42px] flex items-center rounded-full border border-white/[0.08] bg-[#1D1D1D] p-0.5 text-[#909090] opacity-0 shadow-lg shadow-black/30 transition-opacity hover:opacity-100 focus-within:opacity-100 max-sm:-ml-[54px]",
             menuOpen && "flex! opacity-100!",
           )}
         >
@@ -219,28 +243,45 @@ export function ProductContentBlockControls({
             {blockMenuOpen && blockElement !== null ? (
               <div className="absolute top-full left-0 w-56 pt-1.5">
                 <div className="rounded-xl border border-white/[0.1] bg-[#202020] p-1.5 shadow-2xl shadow-black/50">
-                  <div className="relative">
-                    <BlockActionButton
-                      icon={TypeIcon}
-                      label="Change block type"
-                      onClick={() => setTransformMenuOpen((open) => !open)}
-                    />
-                    {transformMenuOpen ? (
-                      <div className="absolute top-0 left-full pl-2">
-                        <ProductContentBlockTypeMenu
-                          onSelect={(type) => {
-                            transformProductContentBlock(
-                              editor,
-                              blockElement,
-                              type,
-                            );
-                            setBlockMenuOpen(false);
-                            setTransformMenuOpen(false);
-                          }}
-                        />
-                      </div>
-                    ) : null}
-                  </div>
+                  {!blockIsImage ? (
+                    <div className="relative">
+                      <BlockActionButton
+                        icon={TypeIcon}
+                        label="Change block type"
+                        onClick={() => setTransformMenuOpen((open) => !open)}
+                      />
+                      {transformMenuOpen ? (
+                        <div className="absolute top-0 left-full pl-2">
+                          <ProductContentBlockTypeMenu
+                            onSelect={(type) => {
+                              if (type === "image") {
+                                const nodeKey = getProductContentBlockKey(
+                                  editor,
+                                  blockElement,
+                                );
+                                if (nodeKey !== null) {
+                                  editor.dispatchCommand(
+                                    OPEN_PRODUCT_CONTENT_IMAGE_PICKER_COMMAND,
+                                    { mode: "replace", nodeKey },
+                                  );
+                                }
+                                setBlockMenuOpen(false);
+                                setTransformMenuOpen(false);
+                                return;
+                              }
+                              transformProductContentBlock(
+                                editor,
+                                blockElement,
+                                type,
+                              );
+                              setBlockMenuOpen(false);
+                              setTransformMenuOpen(false);
+                            }}
+                          />
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
                   <BlockActionButton
                     icon={CopyIcon}
                     label="Duplicate"
@@ -254,7 +295,20 @@ export function ProductContentBlockControls({
                     icon={Trash2Icon}
                     label="Delete"
                     onClick={() => {
-                      removeProductContentBlock(editor, blockElement);
+                      if (blockIsImage) {
+                        const nodeKey = getProductContentBlockKey(
+                          editor,
+                          blockElement,
+                        );
+                        if (nodeKey !== null) {
+                          editor.dispatchCommand(
+                            REMOVE_PRODUCT_CONTENT_IMAGE_COMMAND,
+                            { nodeKey },
+                          );
+                        }
+                      } else {
+                        removeProductContentBlock(editor, blockElement);
+                      }
                       setBlockMenuOpen(false);
                     }}
                   />

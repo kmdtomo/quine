@@ -1,5 +1,6 @@
 import { PencilIcon } from "lucide-react";
 
+import { TechnologyDetailLink } from "@/components/tech-stack/TechnologyDetailLink";
 import { TechnologyLogo } from "@/components/tech-stack/TechnologyLogo";
 import { cn } from "@/lib/utils";
 
@@ -65,22 +66,11 @@ export function ProductTechPanelSection({
               </h4>
               <div className="grid grid-cols-3 gap-x-1 gap-y-2">
                 {group.technologies.map((technology) => (
-                  <div
+                  <ProductTechnologyItem
                     key={technology.key}
-                    className="flex min-w-0 flex-col items-center gap-1 rounded-[6px] px-1 py-1.5 transition hover:bg-white/[0.03]"
-                  >
-                    <TechnologyLogo
-                      name={technology.name}
-                      backdrop="auto"
-                      className="size-8 rounded-none border-0 bg-transparent"
-                      imageClassName="size-full"
-                      fallbackClassName="text-[10px] text-white"
-                      logoColor="auto"
-                    />
-                    <span className="max-w-full truncate text-center text-[10px] leading-[1.25] text-[#D0D0D0]">
-                      {technology.name}
-                    </span>
-                  </div>
+                    linked={onEdit === undefined}
+                    technology={technology}
+                  />
                 ))}
               </div>
             </section>
@@ -88,5 +78,45 @@ export function ProductTechPanelSection({
         )}
       </div>
     </aside>
+  );
+}
+
+function ProductTechnologyItem({
+  linked,
+  technology,
+}: {
+  linked: boolean;
+  technology: ProductEditTechnology;
+}) {
+  const className = cn(
+    "flex min-w-0 flex-col items-center gap-1 rounded-[6px] px-1 py-1.5 transition hover:bg-white/[0.03]",
+    linked &&
+      "focus-visible:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/70",
+  );
+  const content = (
+    <>
+      <TechnologyLogo
+        name={technology.name}
+        backdrop="auto"
+        className="size-8 rounded-none border-0 bg-transparent"
+        imageClassName="size-full"
+        fallbackClassName="text-[10px] text-white"
+        logoColor="auto"
+      />
+      <span className="max-w-full truncate text-center text-[10px] leading-[1.25] text-[#D0D0D0]">
+        {technology.name}
+      </span>
+    </>
+  );
+
+  return linked ? (
+    <TechnologyDetailLink
+      technologyKey={technology.key}
+      className={className}
+    >
+      {content}
+    </TechnologyDetailLink>
+  ) : (
+    <div className={className}>{content}</div>
   );
 }

@@ -108,7 +108,7 @@ export const PROFILE_TECH_RAIL: ProfileTechItem[] = [
 export const PRODUCT_SHOWCASE: ProductMeta = {
   icon: { src: "/lp/support-inbox-logo-v2.png" },
   title: "InvoiceFlow",
-  tagline: "Create invoices and track payments",
+  tagline: "請求書の作成から入金確認まで、ひとつに。",
   developer: {
     name: "Nora Bennett",
     avatarSrc: "/lp/avatar-nora-bennett.png",
@@ -119,7 +119,7 @@ export const PRODUCT_SHOWCASE: ProductMeta = {
     { label: "Role", value: "Full Stack", icon: "role" },
   ],
   description:
-    "Create and send invoices, track payment status, and automatically remind customers about overdue balances.",
+    "請求書の作成・送付、入金状況の確認、支払期限を過ぎた顧客へのリマインドをまとめて行えます。",
   stacks: [
     { key: "typescript", name: "TypeScript" },
     { key: "react", name: "React" },
@@ -142,9 +142,9 @@ export const DISCOVERY_PRODUCTS: DiscoveryProduct[] = [
     icon: { src: "/lp/support-inbox-logo-v2.png" },
     title: "InvoiceFlow",
     tag: "Billing",
-    catchphrase: "Create invoices and track payments",
+    catchphrase: "請求書の作成から入金確認まで、ひとつに。",
     description:
-      "Create and send invoices, track payment status, and automatically remind customers about overdue balances.",
+      "請求書の作成・送付、入金状況の確認、支払期限を過ぎた顧客へのリマインドをまとめて行えます。",
     stacks: ["typescript", "react", "nextjs", "postgresql", "stripe", "resend"],
     author: {
       name: "Nora Bennett",
@@ -156,9 +156,9 @@ export const DISCOVERY_PRODUCTS: DiscoveryProduct[] = [
     icon: { src: "/lp/invoiceflow-logo-v3.png" },
     title: "Support Inbox",
     tag: "Customer Support",
-    catchphrase: "Manage every customer request in one place",
+    catchphrase: "すべての顧客対応を、ひとつの場所で。",
     description:
-      "Bring email and chat requests into one shared inbox, assign owners, and track every conversation to resolution.",
+      "メールやチャットから届く問い合わせをひとつにまとめ、担当者の割り当てから対応完了まで管理できます。",
     stacks: ["typescript", "react", "nextjs", "postgresql", "redis", "slack_api"],
     author: {
       name: "Evgen Ledo",

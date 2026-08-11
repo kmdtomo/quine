@@ -17,6 +17,7 @@ import type * as application_developerTechnologies_setManyYears from "../applica
 import type * as application_developerTechnologies_technologyRules from "../application/developerTechnologies/technologyRules.js";
 import type * as application_files_consumeUploadIntent from "../application/files/consumeUploadIntent.js";
 import type * as application_files_createUploadIntent from "../application/files/createUploadIntent.js";
+import type * as application_files_discardUpload from "../application/files/discardUpload.js";
 import type * as application_files_finalizeUpload from "../application/files/finalizeUpload.js";
 import type * as application_githubAnalysis_beginExecution from "../application/githubAnalysis/beginExecution.js";
 import type * as application_githubAnalysis_commitTechnologyAnalysis from "../application/githubAnalysis/commitTechnologyAnalysis.js";
@@ -51,6 +52,7 @@ import type * as application_products_productAccess from "../application/product
 import type * as application_products_productAssetLimits from "../application/products/productAssetLimits.js";
 import type * as application_products_productAssets from "../application/products/productAssets.js";
 import type * as application_products_productInput from "../application/products/productInput.js";
+import type * as application_products_removeProductContentImage from "../application/products/removeProductContentImage.js";
 import type * as application_products_saveProductForm from "../application/products/saveProductForm.js";
 import type * as application_profile_completeProfileOnboarding from "../application/profile/completeProfileOnboarding.js";
 import type * as application_profile_socialLinks from "../application/profile/socialLinks.js";
@@ -113,6 +115,7 @@ declare const fullApi: ApiFromModules<{
   "application/developerTechnologies/technologyRules": typeof application_developerTechnologies_technologyRules;
   "application/files/consumeUploadIntent": typeof application_files_consumeUploadIntent;
   "application/files/createUploadIntent": typeof application_files_createUploadIntent;
+  "application/files/discardUpload": typeof application_files_discardUpload;
   "application/files/finalizeUpload": typeof application_files_finalizeUpload;
   "application/githubAnalysis/beginExecution": typeof application_githubAnalysis_beginExecution;
   "application/githubAnalysis/commitTechnologyAnalysis": typeof application_githubAnalysis_commitTechnologyAnalysis;
@@ -147,6 +150,7 @@ declare const fullApi: ApiFromModules<{
   "application/products/productAssetLimits": typeof application_products_productAssetLimits;
   "application/products/productAssets": typeof application_products_productAssets;
   "application/products/productInput": typeof application_products_productInput;
+  "application/products/removeProductContentImage": typeof application_products_removeProductContentImage;
   "application/products/saveProductForm": typeof application_products_saveProductForm;
   "application/profile/completeProfileOnboarding": typeof application_profile_completeProfileOnboarding;
   "application/profile/socialLinks": typeof application_profile_socialLinks;

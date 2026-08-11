@@ -33,7 +33,7 @@ export function TechStackDetailHeroSection({
           {technologyName}
         </h1>
         <p className="m-0 text-base leading-6 text-[#999] max-[720px]:text-sm">
-          Products built with {technologyName}.
+          {technologyName}を使ってつくられたプロダクト。
         </p>
         <div className="mt-1 flex items-center gap-4">
           <span className="inline-flex items-baseline gap-1.5 text-[13px] text-[#999]">

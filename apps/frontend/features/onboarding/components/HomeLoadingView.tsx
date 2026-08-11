@@ -9,7 +9,7 @@ export function HomeLoadingView() {
           aria-hidden="true"
         />
         <p className="text-xs font-semibold tracking-[0.14em] text-white/55 uppercase">
-          Loading your profile
+          プロフィールを読み込んでいます
         </p>
       </div>
     </main>

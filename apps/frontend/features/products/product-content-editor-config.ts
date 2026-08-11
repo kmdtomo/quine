@@ -1,10 +1,46 @@
-import type { EditorThemeClasses, Klass, LexicalNode } from "lexical";
+import {
+  $isTextNode,
+  getStyleObjectFromCSS,
+  TextNode,
+  type EditorThemeClasses,
+  type Klass,
+  type LexicalNode,
+  type TextFormatType,
+} from "lexical";
 
 import { CodeHighlightNode, CodeNode } from "@lexical/code";
 import { LinkNode } from "@lexical/link";
 import { ListItemNode, ListNode } from "@lexical/list";
-import { TRANSFORMERS } from "@lexical/markdown";
+import {
+  TRANSFORMERS,
+  type ElementTransformer,
+  type TextMatchTransformer,
+  type Transformer,
+} from "@lexical/markdown";
 import { HeadingNode, QuoteNode } from "@lexical/rich-text";
+
+import {
+  $createProductContentImageNode,
+  $isProductContentImageNode,
+  ProductContentImageNode,
+} from "./components/ProductContentImageNode";
+import {
+  decodeProductContentTextColorHtml,
+  getProductContentTextColorByKey,
+  getProductContentTextColorByValue,
+  productContentTextColors,
+} from "./product-content-text-colors";
+
+const PRODUCT_CONTENT_COLOR_FORMATS = [
+  "bold",
+  "italic",
+  "strikethrough",
+  "code",
+  "highlight",
+] as const satisfies readonly TextFormatType[];
+const PRODUCT_CONTENT_COLOR_KEYS_PATTERN = productContentTextColors
+  .map((color) => color.key)
+  .join("|");
 
 export const productContentEditorNodes: Array<Klass<LexicalNode>> = [
   CodeHighlightNode,
@@ -13,10 +49,151 @@ export const productContentEditorNodes: Array<Klass<LexicalNode>> = [
   LinkNode,
   ListItemNode,
   ListNode,
+  ProductContentImageNode,
   QuoteNode,
 ];
 
-export const productContentMarkdownTransformers = TRANSFORMERS;
+export function createProductContentMarkdownTransformers(
+  imageSources: ReadonlyMap<string, string>,
+): Transformer[] {
+  const imageTransformer: ElementTransformer = {
+    dependencies: [ProductContentImageNode],
+    export: (node) => {
+      if (!$isProductContentImageNode(node)) {
+        return null;
+      }
+      return `![${normalizeProductContentImageAlt(node.getAltText())}](quine-asset:${node.getAssetKey()})`;
+    },
+    regExp:
+      /^!\[([^\]\n]*)\]\(quine-asset:([A-Za-z0-9_-]{1,80})\)\s*$/,
+    replace: (parentNode, _children, match) => {
+      const altText = match[1];
+      const assetKey = match[2];
+      if (altText === undefined || assetKey === undefined) {
+        return false;
+      }
+      parentNode.replace(
+        $createProductContentImageNode({
+          altText: normalizeProductContentImageAlt(altText),
+          assetKey,
+          src: imageSources.get(assetKey) ?? null,
+        }),
+      );
+    },
+    type: "element",
+  };
+
+  const textColorTransformer: TextMatchTransformer = {
+    dependencies: [TextNode],
+    export: (node) => {
+      if (!$isTextNode(node)) {
+        return null;
+      }
+      const colorValue = getStyleObjectFromCSS(node.getStyle()).color ?? "";
+      const color = getProductContentTextColorByValue(colorValue);
+      if (color === null) {
+        return null;
+      }
+
+      const formats = PRODUCT_CONTENT_COLOR_FORMATS.filter((format) =>
+        node.hasFormat(format),
+      );
+      const content = wrapProductContentColorHtmlFormats(
+        escapeProductContentColorHtml(node.getTextContent()),
+        formats,
+      );
+      return `<span data-quine-color="${color.key}" data-quine-format="${formats.join(" ")}" style="color:${color.value}">${content}</span>`;
+    },
+    importRegExp: new RegExp(
+      `<span data-quine-color="(${PRODUCT_CONTENT_COLOR_KEYS_PATTERN})" data-quine-format="([^"]*)" style="color:#[A-Fa-f0-9]{6}">([\\s\\S]+?)<\\/span>`,
+    ),
+    regExp: new RegExp(
+      `<span data-quine-color="(${PRODUCT_CONTENT_COLOR_KEYS_PATTERN})" data-quine-format="([^"]*)" style="color:#[A-Fa-f0-9]{6}">([\\s\\S]+?)<\\/span>$`,
+    ),
+    replace: (textNode, match) => {
+      const colorKey = match[1];
+      const serializedFormats = match[2];
+      const serializedContent = match[3];
+      if (
+        colorKey === undefined ||
+        serializedFormats === undefined ||
+        serializedContent === undefined
+      ) {
+        return;
+      }
+      const color = getProductContentTextColorByKey(colorKey);
+      if (color === null) {
+        return;
+      }
+
+      textNode.setTextContent(
+        decodeProductContentTextColorHtml(
+          serializedContent.replace(/<\/?(?:code|em|mark|s|strong)>/g, ""),
+        ),
+      );
+      textNode.setStyle(`color: ${color.value}`);
+      const formats = new Set(serializedFormats.split(" "));
+      for (const format of PRODUCT_CONTENT_COLOR_FORMATS) {
+        if (formats.has(format) && !textNode.hasFormat(format)) {
+          textNode.toggleFormat(format);
+        }
+      }
+      return textNode;
+    },
+    type: "text-match",
+  };
+
+  return [imageTransformer, textColorTransformer, ...TRANSFORMERS];
+}
+
+function escapeProductContentColorHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function wrapProductContentColorHtmlFormats(
+  value: string,
+  formats: readonly TextFormatType[],
+) {
+  let result = value;
+  if (formats.includes("code")) {
+    result = `<code>${result}</code>`;
+  }
+  if (formats.includes("strikethrough")) {
+    result = `<s>${result}</s>`;
+  }
+  if (formats.includes("italic")) {
+    result = `<em>${result}</em>`;
+  }
+  if (formats.includes("bold")) {
+    result = `<strong>${result}</strong>`;
+  }
+  if (formats.includes("highlight")) {
+    result = `<mark>${result}</mark>`;
+  }
+  return result;
+}
+
+export function normalizeProductContentImageAlt(value: string) {
+  const normalized = value
+    .replace(/[\[\]\r\n]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return normalized.length > 0 ? normalized.slice(0, 160) : "Product image";
+}
+
+export function getProductContentImageAssetKeys(markdown: string) {
+  const matches = markdown.matchAll(
+    /^!\[[^\]\n]*\]\(quine-asset:([A-Za-z0-9_-]{1,80})\)\s*$/gm,
+  );
+  return new Set(
+    Array.from(matches).flatMap((match) =>
+      match[1] === undefined ? [] : [match[1]],
+    ),
+  );
+}
 
 export const productContentEditorTheme: EditorThemeClasses = {
   code:

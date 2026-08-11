@@ -2,7 +2,6 @@
 
 import type { MouseEvent } from "react";
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import { SearchIcon } from "lucide-react";
 
 import { useConvexAuth } from "@convex-dev/auth/react";
@@ -16,38 +15,22 @@ import { AppPageHero } from "@/components/app/AppPageHero";
 import { TechnologyFilterDialog } from "@/components/controls/TechnologyFilterDialog";
 
 import { ProductListFilterSection } from "./ProductListFilterSection";
-import { ProductSigninDialog } from "./ProductSigninDialog";
 import {
-  AuthorLink,
-  getCompactProjectTypeLabel,
-  getProductHref,
-  getProjectTypeLabel,
-  ProductLogoMark,
-  ProductTechBadges,
-  ProductTypeIcon,
-  type ProductProjectType,
-  type ProductTechnology,
-} from "./product-ui";
+  ProductCard,
+  type ProductCardAuthor,
+  type ProductCardProduct,
+} from "./ProductCard";
+import { ProductSigninDialog } from "./ProductSigninDialog";
+import { getProductHref, type ProductTechnology } from "./product-ui";
 
 type ProductListContentProps = {
   preloadedProducts: Preloaded<typeof api.products.listPublic>;
 };
 
-type ProductListProduct = {
+type ProductListProduct = ProductCardProduct & {
   _id: string;
-  author: {
-    company: string | undefined;
-    image: string | undefined;
-    name: string | undefined;
-    username: string | undefined;
-  };
-  content: string;
-  logo: string | undefined;
-  name: string;
-  projectType: ProductProjectType;
+  author: ProductCardAuthor;
   slug: string;
-  tagline: string;
-  technologies: ProductTechnology[];
 };
 
 export function ProductListContent({
@@ -138,7 +121,7 @@ export function ProductListContent({
 
       <main className="relative mx-auto flex min-h-svh w-full max-w-7xl flex-col px-6 pt-[68px] pb-10">
         <AppPageHero
-          description="Explore products through the technologies, engineers, and context behind them."
+          description="使われている技術、開発したエンジニア、背景からプロダクトを探せます。"
           eyebrow="Products"
           title="Discover products by stack"
         />
@@ -165,57 +148,15 @@ export function ProductListContent({
               );
 
               return (
-                <Link
+                <ProductCard
                   key={product._id}
+                  author={product.author}
                   href={productHref}
-                  className="group rounded-[16px] border border-[#3A3A3A] bg-[#272727] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.3),0_1px_2px_rgba(0,0,0,0.2)] transition hover:border-primary/60"
+                  product={product}
                   onClick={(event) =>
                     handleProductNavigation(event, productHref)
                   }
-                >
-                  <header className="mb-4 flex items-start gap-3">
-                    <ProductLogoMark logo={product.logo} name={product.name} />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex min-w-0 items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <div className="flex min-w-0 items-baseline gap-2">
-                            <h2 className="truncate text-base font-bold text-white">
-                              {product.name}
-                            </h2>
-                            <span className="text-white/25">·</span>
-                            <span className="shrink-0 text-xs text-white/50">
-                              {getCompactProjectTypeLabel(product.projectType)}
-                            </span>
-                          </div>
-                          <p className="mt-1 flex items-center gap-2 text-xs text-white/40 before:block before:h-0.5 before:w-4 before:bg-white/30">
-                            {product.tagline}
-                          </p>
-                        </div>
-                        <ProductTechBadges technologies={product.technologies} />
-                      </div>
-                    </div>
-                  </header>
-
-                  <p className="mb-5 line-clamp-2 min-h-10 text-xs leading-5 text-[#999]">
-                    {product.content || "No description yet."}
-                  </p>
-
-                  <div className="flex items-center justify-between gap-3 border-t border-[#3A3A3A] pt-4">
-                    <AuthorLink
-                      company={product.author.company}
-                      image={product.author.image}
-                      name={product.author.name}
-                      username={product.author.username}
-                    />
-                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-[#1E1E1E] px-2.5 py-1.5 text-xs text-white/45">
-                      <ProductTypeIcon
-                        className="size-3.5"
-                        projectType={product.projectType}
-                      />
-                      {getProjectTypeLabel(product.projectType)}
-                    </span>
-                  </div>
-                </Link>
+                />
               );
             })}
           </section>
@@ -230,7 +171,7 @@ export function ProductListContent({
               No products match your filters
             </h2>
             <p className="text-xs text-[#999]">
-              Try removing a stack or broadening your search.
+              スタックを外すか、検索条件を広げてください。
             </p>
           </section>
         )}
@@ -238,7 +179,7 @@ export function ProductListContent({
 
       {techModalOpen ? (
         <TechnologyFilterDialog
-          description="Select every technology that a product must use."
+          description="選択したすべての技術を使用しているプロダクトに絞り込みます。"
           selectedTechnologyKeys={selectedTechKeys}
           title="Filter products by tech stack"
           onApply={setSelectedTechKeys}

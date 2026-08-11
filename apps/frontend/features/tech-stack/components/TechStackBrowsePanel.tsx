@@ -65,7 +65,7 @@ export function TechStackBrowsePanel({
       {sortMode ? null : (
         <div className="flex items-center gap-3 border-b border-white/[0.05] px-5 py-4 max-md:flex-col max-md:items-stretch">
           <FilterSearchInput
-            ariaLabel="Search technologies"
+            ariaLabel="技術を検索"
             className="min-w-0"
             inputClassName="border-white/[0.06]"
             placeholder="Search 140+ technologies..."

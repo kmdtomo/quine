@@ -48,7 +48,7 @@ export function applyProductFormProposal(
   if (formEdits.length === 0) {
     return {
       ok: false,
-      reason: "Form proposal does not contain field changes.",
+      reason: "フォームの提案に変更項目が含まれていません。",
     };
   }
 
@@ -170,6 +170,6 @@ function parseProductTeamSize(value: string): ProductFormTeamSize | null {
 function invalidValue(field: ProductFormField): ApplyProductFormProposalResult {
   return {
     ok: false,
-    reason: `Invalid value for ${getProductFormFieldLabel(field)}.`,
+    reason: `${getProductFormFieldLabel(field)}の値が正しくありません。`,
   };
 }
