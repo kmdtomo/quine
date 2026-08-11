@@ -1,18 +1,18 @@
 const TECH_STACK_ERROR_MESSAGES: Record<string, string> = {
-  FORBIDDEN: "You do not have permission to perform this action.",
+  FORBIDDEN: "この操作を行う権限がありません。",
   GITHUB_ANALYSIS_NOT_FOUND:
-    "This analysis is no longer available. Start a new GitHub connection.",
+    "この分析結果は利用できません。GitHubをもう一度接続してください。",
   GITHUB_ANALYSIS_NOT_RETRYABLE:
-    "This analysis can no longer be retried. Start a new connection.",
+    "この分析は再実行できません。GitHubをもう一度接続してください。",
   GITHUB_ANALYSIS_REQUEST_FAILED:
-    "GitHub repository analysis failed. Please retry.",
-  GITHUB_APP_NOT_CONFIGURED: "GitHub App credentials are not configured.",
+    "GitHubリポジトリを分析できませんでした。もう一度お試しください。",
+  GITHUB_APP_NOT_CONFIGURED: "GitHub Appが設定されていません。",
   GITHUB_INSTALLATION_NOT_FOUND:
-    "The verified GitHub installation is no longer available.",
-  INVALID_YEARS: "Years must be an integer between 1 and 11.",
-  TECHNOLOGY_NOT_SELECTED: "The technology is no longer selected.",
-  UNAUTHORIZED: "Sign in before continuing.",
-  UNKNOWN_TECHNOLOGY: "Choose a supported technology.",
+    "確認済みのGitHub App連携が利用できません。",
+  INVALID_YEARS: "経験年数は1から11までの整数で入力してください。",
+  TECHNOLOGY_NOT_SELECTED: "この技術は選択されていません。",
+  UNAUTHORIZED: "続行するにはログインしてください。",
+  UNKNOWN_TECHNOLOGY: "対応している技術を選択してください。",
 };
 
 export function getTechStackErrorMessage(
@@ -29,9 +29,9 @@ export function getAnalysisErrorMessage(
   errorCode: string | undefined,
 ): string {
   return errorCode === undefined
-    ? "GitHub repository analysis failed. Please retry."
+    ? "GitHubリポジトリを分析できませんでした。もう一度お試しください。"
     : TECH_STACK_ERROR_MESSAGES[errorCode] ??
-        "GitHub repository analysis failed. Please retry.";
+        "GitHubリポジトリを分析できませんでした。もう一度お試しください。";
 }
 
 function readErrorCode(value: unknown): string | undefined {

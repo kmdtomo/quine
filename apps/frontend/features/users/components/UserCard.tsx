@@ -71,7 +71,7 @@ export function UserCard({ user, onNavigate }: UserCardProps) {
           @{user.username}
         </p>
         <p className="mb-3 line-clamp-2 min-h-[38px] text-xs leading-[1.6] text-[#D0D0D0]">
-          {user.bio?.trim() || "No introduction yet."}
+          {user.bio?.trim() || "自己紹介はまだありません。"}
         </p>
 
         <div className="mb-3 h-px bg-[#444]" />

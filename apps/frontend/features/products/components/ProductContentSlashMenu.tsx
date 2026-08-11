@@ -20,6 +20,7 @@ import {
   applyProductContentBlockType,
   type ProductContentBlockType,
 } from "../product-content-editor-actions";
+import { OPEN_PRODUCT_CONTENT_IMAGE_PICKER_COMMAND } from "../product-content-image-command";
 import {
   ProductContentBlockTypeMenu,
   productContentBlockOptions,
@@ -95,21 +96,37 @@ export function ProductContentSlashMenu() {
 
   const selectBlockType = useCallback(
     (type: ProductContentBlockType) => {
-      editor.update(() => {
-        const selection = $getSelection();
-        if (!$isRangeSelection(selection)) {
-          return;
+      if (type === "image") {
+        const nodeKey = editor.getEditorState().read(() => {
+          const selection = $getSelection();
+          if (!$isRangeSelection(selection)) {
+            return null;
+          }
+          return selection.anchor.getNode().getTopLevelElement()?.getKey() ?? null;
+        });
+        if (nodeKey !== null) {
+          editor.dispatchCommand(OPEN_PRODUCT_CONTENT_IMAGE_PICKER_COMMAND, {
+            mode: "replace",
+            nodeKey,
+          });
         }
+      } else {
+        editor.update(() => {
+          const selection = $getSelection();
+          if (!$isRangeSelection(selection)) {
+            return;
+          }
 
-        const block = selection.anchor.getNode().getTopLevelElement();
-        if (block === null) {
-          return;
-        }
+          const block = selection.anchor.getNode().getTopLevelElement();
+          if (block === null) {
+            return;
+          }
 
-        block.clear();
-        block.selectStart();
-        applyProductContentBlockType(type);
-      });
+          block.clear();
+          block.selectStart();
+          applyProductContentBlockType(type);
+        });
+      }
       queryRef.current = null;
       setMenu(null);
     },

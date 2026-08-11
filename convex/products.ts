@@ -19,10 +19,12 @@ import {
 } from "./application/products/productInput";
 import {
   deleteProductMedia,
+  resolveProductContentImages,
   resolveProductLogo,
   resolveProductMedia,
 } from "./application/products/productAssets";
 import { saveProductForm } from "./application/products/saveProductForm";
+import { removeProductContentImage } from "./application/products/removeProductContentImage";
 import { getCurrentUser } from "./lib/auth";
 import { getUserByUsername } from "./lib/users";
 
@@ -46,6 +48,7 @@ const MAX_PRODUCT_SCREENSHOT_DATA_URL_LENGTH = 900_000;
 const MAX_LIST_PRODUCTS = 50;
 const MAX_LIST_PUBLIC_PRODUCTS = 120;
 const MAX_PRODUCT_DEVELOPERS = 30;
+const MAX_PRODUCT_CREATOR_TECHNOLOGIES = 60;
 
 const publicTechnologyValue = v.object({
   categoryName: v.string(),
@@ -77,10 +80,35 @@ const publicAuthorValue = v.object({
   username: v.optional(v.string()),
 });
 
+const productCreatorTechnologyValue = v.object({
+  name: v.string(),
+  technologyKey: v.string(),
+});
+
+const productDetailAuthorValue = v.object({
+  ...publicAuthorValue.fields,
+  technologies: v.array(productCreatorTechnologyValue),
+});
+
 const screenshotAssetValue = v.object({
   order: v.number(),
   storageId: v.id("_storage"),
   url: v.string(),
+});
+
+const publicContentImageAssetValue = v.object({
+  assetKey: v.string(),
+  url: v.string(),
+});
+
+const editableContentImageAssetValue = v.object({
+  ...publicContentImageAssetValue.fields,
+  storageId: v.id("_storage"),
+});
+
+const contentImageAssetInputValue = v.object({
+  assetKey: v.string(),
+  storageId: v.id("_storage"),
 });
 
 const publicProductRecordValue = v.object({
@@ -244,7 +272,8 @@ export const getBySlug = query({
     v.null(),
     v.object({
       ...publicProductRecordValue.fields,
-      author: v.union(v.null(), publicAuthorValue),
+      author: v.union(v.null(), productDetailAuthorValue),
+      contentImageAssets: v.array(publicContentImageAssetValue),
       developers: v.array(publicDeveloperValue),
       technologies: v.array(publicTechnologyValue),
       viewerCanEdit: v.boolean(),
@@ -277,6 +306,9 @@ export const getBySlug = query({
     return {
       _id: product._id,
       content: product.content,
+      contentImageAssets: (
+        await resolveProductContentImages(ctx, product._id)
+      ).map(({ assetKey, url }) => ({ assetKey, url })),
       githubUrl: product.githubUrl,
       isPublic: product.isPublic,
       logo: media.logo,
@@ -295,6 +327,10 @@ export const getBySlug = query({
               company: author.company,
               image: author.image,
               name: author.name,
+              technologies:
+                author.isPublic === false && viewer?._id !== author._id
+                  ? []
+                  : await getProductCreatorTechnologies(ctx, author._id),
               username: author.username,
             },
       developers: await getProductDevelopers(
@@ -321,6 +357,7 @@ export const getForEdit = query({
         v.object({
           _id: v.id("products"),
           content: v.string(),
+          contentImageAssets: v.array(editableContentImageAssetValue),
           githubUrl: v.optional(v.string()),
           isPublic: v.boolean(),
           logo: v.optional(v.string()),
@@ -378,6 +415,10 @@ export const getForEdit = query({
       product: {
         _id: product._id,
         content: product.content,
+        contentImageAssets: await resolveProductContentImages(
+          ctx,
+          product._id,
+        ),
         githubUrl: product.githubUrl,
         isPublic: product.isPublic,
         logo: media.logo,
@@ -552,6 +593,7 @@ export const update = mutation({
 export const saveForm = mutation({
   args: {
     content: v.string(),
+    contentImageAssets: v.optional(v.array(contentImageAssetInputValue)),
     draftKey: v.optional(v.string()),
     githubUrl: v.optional(v.string()),
     isPublic: v.boolean(),
@@ -573,6 +615,18 @@ export const saveForm = mutation({
   handler: async (ctx, args) => {
     const user = await requireProductUser(ctx);
     return await saveProductForm(ctx, user, args);
+  },
+});
+
+export const removeContentImage = mutation({
+  args: {
+    assetKey: v.string(),
+    productId: v.id("products"),
+  },
+  returns: v.null(),
+  handler: async (ctx, { assetKey, productId }) => {
+    const user = await requireProductUser(ctx);
+    return await removeProductContentImage(ctx, user, productId, assetKey);
   },
 });
 
@@ -684,6 +738,30 @@ async function getProductTechnologies(
         order: row.order,
         technologyKey: row.technologyKey,
         categoryName: technology.categoryName,
+      },
+    ];
+  });
+}
+
+async function getProductCreatorTechnologies(
+  ctx: Parameters<typeof getUserByUsername>[0],
+  developerId: Id<"users">,
+) {
+  const rows = await ctx.db
+    .query("developerTechnologies")
+    .withIndex("by_developer_order", (q) => q.eq("developerId", developerId))
+    .take(MAX_PRODUCT_CREATOR_TECHNOLOGIES);
+
+  return rows.flatMap((row) => {
+    const technology = getTechnologyByKey(row.technologyKey);
+    if (!technology) {
+      return [];
+    }
+
+    return [
+      {
+        name: technology.name,
+        technologyKey: row.technologyKey,
       },
     ];
   });

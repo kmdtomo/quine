@@ -42,7 +42,7 @@ export function SigninModal({
         Welcome to Quine
       </h2>
       <p className="mt-2 text-sm text-white/50">
-        Sign in or create your account
+        ログイン、またはアカウントを作成
       </p>
 
       <button
@@ -55,15 +55,15 @@ export function SigninModal({
       </button>
 
       <p className="mt-5 text-center text-[11px] leading-5 text-white/40">
-        By continuing, you agree to our{" "}
+        続行する前に、
         <a className="text-white/65" href="#">
           Terms
-        </a>{" "}
-        and{" "}
+        </a>
+        と
         <a className="text-white/65" href="#">
           Privacy Policy
         </a>
-        .
+        をご確認ください。
       </p>
     </GlassModal>
   );

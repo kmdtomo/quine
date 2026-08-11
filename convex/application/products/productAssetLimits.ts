@@ -1,1 +1,2 @@
+export const MAX_PRODUCT_CONTENT_IMAGES = 20;
 export const MAX_PRODUCT_SCREENSHOTS = 8;

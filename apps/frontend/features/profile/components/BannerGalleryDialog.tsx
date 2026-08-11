@@ -1,17 +1,18 @@
-const BANNER_GALLERY_OPTIONS = [
-  {
-    alt: "Banner option 1",
-    src: "/background/drew-beamer-pek8uLQauMk-unsplash.jpg",
-  },
-  { alt: "Banner option 2", src: "/lp/tech_stack_bg.jpg" },
-  {
-    alt: "Banner option 3",
-    src: "/background/ivan-bandura-WhIff5iuW-E-unsplash.jpg",
-  },
-  { alt: "Banner option 4", src: "/profile/banner-city.jpg" },
-  { alt: "Banner option 5", src: "/profile/banner-aurora.jpg" },
-  { alt: "Banner option 6", src: "/profile/banner-field.jpg" },
-];
+"use client";
+
+import Image from "next/image";
+import { useState } from "react";
+
+import { profileBannerGalleryPaths } from "@data/profile-banner-gallery";
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+
+import { GlassModal } from "@/components/glass-modal";
+import { cn } from "@/lib/utils";
+
+const BANNERS_PER_PAGE = 4;
+const BANNER_PAGE_COUNT = Math.ceil(
+  profileBannerGalleryPaths.length / BANNERS_PER_PAGE,
+);
 
 export function BannerGalleryDialog({
   onClose,
@@ -20,47 +21,94 @@ export function BannerGalleryDialog({
   onClose: () => void;
   onSelect: (src: string) => void;
 }) {
+  const [page, setPage] = useState(0);
+  const pageStart = page * BANNERS_PER_PAGE;
+  const visibleBanners = profileBannerGalleryPaths.slice(
+    pageStart,
+    pageStart + BANNERS_PER_PAGE,
+  );
+
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center">
-      <button
-        type="button"
-        className="absolute inset-0 bg-black/70 backdrop-blur"
-        aria-label="Close banner gallery"
-        onClick={onClose}
-      />
-      <section className="relative flex max-h-[calc(100vh-64px)] w-[720px] max-w-[calc(100vw-32px)] flex-col rounded-[16px] border border-[#3A3A3A] bg-[#272727] p-6 shadow-[0_8px_24px_rgba(0,0,0,0.4),0_4px_8px_rgba(0,0,0,0.2)]">
-        <h3 className="mb-1 text-lg font-bold text-white">
-          Choose a banner
-        </h3>
-        <p className="mb-4 text-xs text-[#999]">
-          Pick from our default gallery
+    <GlassModal
+      className="max-w-[720px] p-6"
+      contentClassName="text-left"
+      open
+      onOpenChange={(open) => {
+        if (!open) {
+          onClose();
+        }
+      }}
+      titleId="banner-gallery-modal-title"
+    >
+      <h3
+        className="text-xl font-bold tracking-tight text-white"
+        id="banner-gallery-modal-title"
+      >
+        Choose a banner
+      </h3>
+      <p className="mt-1.5 text-xs text-white/50">
+        用意された画像から選択してください
+      </p>
+
+      <div className="mt-5 grid grid-cols-2 gap-3">
+        {visibleBanners.map((src, index) => (
+          <button
+            key={src}
+            type="button"
+            className="relative aspect-video w-full overflow-hidden rounded-xl border-2 border-transparent bg-white/[0.04] transition hover:border-primary hover:shadow-[0_0_0_1px_rgba(7,222,129,0.18),0_6px_16px_rgba(7,222,129,0.18)] focus-visible:border-primary focus-visible:outline-none"
+            onClick={() => onSelect(src)}
+          >
+            <Image
+              src={src}
+              alt={`Banner option ${pageStart + index + 1}`}
+              className="object-cover"
+              fill
+              sizes="(max-width: 720px) calc((100vw - 84px) / 2), 330px"
+            />
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-4 flex items-center justify-between gap-4">
+        <p className="text-xs text-white/40">
+          {page + 1} / {BANNER_PAGE_COUNT}
         </p>
-        <div className="-mx-1.5 mt-[-6px] grid grid-cols-3 gap-4 overflow-y-auto px-1.5 pt-1.5 pb-4">
-          {BANNER_GALLERY_OPTIONS.map((option) => (
-            <button
-              key={option.src}
-              type="button"
-              className="relative aspect-video w-full overflow-hidden rounded-lg border-2 border-transparent bg-[#1E1E1E] transition hover:border-primary hover:shadow-[0_0_0_1px_#07DE81,0_6px_16px_rgba(7,222,129,0.18)]"
-              onClick={() => onSelect(option.src)}
-            >
-              <img
-                src={option.src}
-                alt={option.alt}
-                className="size-full object-cover"
-              />
-            </button>
-          ))}
-        </div>
-        <div className="mt-2 flex justify-end">
+        <div className="flex items-center gap-2">
           <button
             type="button"
-            className="rounded-full border border-[#444] px-4 py-2 text-sm font-medium text-[#999] transition hover:border-[#999] hover:text-[#D0D0D0]"
-            onClick={onClose}
+            className="grid size-9 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white/60 transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white disabled:pointer-events-none disabled:opacity-30"
+            aria-label="Previous banner page"
+            disabled={page === 0}
+            onClick={() => setPage((currentPage) => currentPage - 1)}
           >
-            Cancel
+            <ChevronLeftIcon className="size-4" />
+          </button>
+          <div className="flex items-center gap-1.5" aria-label="Banner pages">
+            {Array.from({ length: BANNER_PAGE_COUNT }, (_, index) => (
+              <button
+                key={index}
+                type="button"
+                className={cn(
+                  "size-1.5 rounded-full bg-white/20 transition",
+                  page === index && "w-4 bg-primary",
+                )}
+                aria-label={`Go to banner page ${index + 1}`}
+                aria-current={page === index ? "page" : undefined}
+                onClick={() => setPage(index)}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            className="grid size-9 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white/60 transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white disabled:pointer-events-none disabled:opacity-30"
+            aria-label="Next banner page"
+            disabled={page === BANNER_PAGE_COUNT - 1}
+            onClick={() => setPage((currentPage) => currentPage + 1)}
+          >
+            <ChevronRightIcon className="size-4" />
           </button>
         </div>
-      </section>
-    </div>
+      </div>
+    </GlassModal>
   );
 }

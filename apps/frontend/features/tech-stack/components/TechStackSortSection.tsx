@@ -108,7 +108,7 @@ export function TechStackSortSection({
             No selections yet
           </div>
           <p className="max-w-[280px] text-xs leading-5">
-            Switch to All and pick technologies to build your stack.
+            Allに切り替え、技術を選んでスタックを作成してください。
           </p>
         </div>
       </div>
@@ -126,7 +126,7 @@ export function TechStackSortSection({
           Display order
         </span>
         <span className="text-[11px] text-[#999] italic before:mr-1.5 before:not-italic before:text-[#999] before:opacity-60 before:content-['·']">
-          Drag a card to rearrange
+          カードをドラッグして並べ替え
         </span>
       </div>
 

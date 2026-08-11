@@ -7,7 +7,9 @@ import {
   deleteProductStorageIfUnreferenced,
   requireProductImageStorage,
   requireProductStorageOwnership,
+  syncProductContentImages,
   syncProductScreenshots,
+  type ProductContentImageAssetInput,
 } from "./productAssets";
 import { uniqueValidTechnologyKeys } from "../../lib/technologyKeys";
 import {
@@ -29,6 +31,7 @@ const MAX_PRODUCT_ROLES = 8;
 
 type SaveProductFormArgs = {
   content: string;
+  contentImageAssets?: ProductContentImageAssetInput[];
   draftKey?: string;
   githubUrl?: string;
   isPublic: boolean;
@@ -152,6 +155,13 @@ export async function saveProductForm(
         args.screenshotStorageIds,
       );
     }
+    await syncProductContentImages(
+      ctx,
+      productId,
+      user._id,
+      input.content,
+      args.contentImageAssets ?? [],
+    );
     if (draftKey !== undefined) {
       await attachProductAiDraftToProduct(
         ctx,
@@ -210,6 +220,13 @@ export async function saveProductForm(
       args.screenshotStorageIds,
     );
   }
+  await syncProductContentImages(
+    ctx,
+    product._id,
+    user._id,
+    input.content,
+    args.contentImageAssets ?? [],
+  );
   if (
     args.logoStorageId !== undefined &&
     product.logoStorageId !== undefined &&

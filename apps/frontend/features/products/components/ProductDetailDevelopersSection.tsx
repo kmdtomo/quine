@@ -18,12 +18,8 @@ import { cn } from "@/lib/utils";
 import { getProductErrorMessage } from "../product-error";
 import { AuthorLink } from "./product-ui";
 
-type ProductDetailAuthor = {
-  company: string | undefined;
-  image: string | undefined;
-  name: string | undefined;
-  username: string | undefined;
-};
+const JOIN_REQUEST_SENT_MESSAGE = "参加リクエストを送信しました。";
+const SHOW_DEVELOPER_CONTROLS = false;
 
 type ProductDetailDeveloper = {
   _id: string;
@@ -35,12 +31,10 @@ type ProductDetailDeveloper = {
 };
 
 export function ProductDetailDevelopersSection({
-  author,
   developers,
   productId,
   productName,
 }: {
-  author: ProductDetailAuthor | null;
   developers: ProductDetailDeveloper[];
   productId: Id<"products">;
   productName: string;
@@ -62,10 +56,13 @@ export function ProductDetailDevelopersSection({
         productId,
         roles: ["Contributor"],
       });
-      setJoinMessage("Request sent.");
+      setJoinMessage(JOIN_REQUEST_SENT_MESSAGE);
     } catch (unknownError: unknown) {
       setJoinMessage(
-        getProductErrorMessage(unknownError, "Could not send request."),
+        getProductErrorMessage(
+          unknownError,
+          "参加リクエストを送信できませんでした。",
+        ),
       );
     } finally {
       setJoining(false);
@@ -74,70 +71,59 @@ export function ProductDetailDevelopersSection({
 
   return (
     <>
-      <section className="rounded-[8px] border border-white/[0.04] bg-[#212121] p-4">
-        <h2 className="text-xs font-medium tracking-[0.02em] text-white">
-          Creator
-        </h2>
-        <div className="mt-3">
-          {author ? (
-            <AuthorLink
-              company={author.company}
-              image={author.image}
-              name={author.name}
-              username={author.username}
-            />
-          ) : (
-            <p className="text-xs text-[#777777]">Creator unavailable</p>
-          )}
-        </div>
-
-        <button
-          type="button"
-          className="mt-5 flex w-full items-center justify-between rounded-[8px] border border-[#2A2A2A] bg-[#0D0D0D] px-3 py-2.5 text-left transition hover:border-white/20"
-          onClick={() => setModalOpen(true)}
-        >
-          <span className="flex min-w-0 items-center gap-2.5">
-            <UsersIcon className="size-4 shrink-0 text-[#A0A0A0]" aria-hidden="true" />
-            <span>
-              <span className="block text-xs font-medium text-white">
-                Developers
-              </span>
-              <span className="block text-[11px] text-[#777777]">
-                {developers.length} people
-              </span>
-            </span>
-          </span>
-          <span className="flex -space-x-2 pl-3">
-            {developers.slice(0, 3).map((developer) => (
-              <DeveloperAvatar key={developer._id} developer={developer} />
-            ))}
-            <span className="grid size-7 place-items-center rounded-full border border-[#0D0D0D] bg-[#2A2A2A] text-[#B8B8B8]">
-              <PlusIcon className="size-3.5" aria-hidden="true" />
-            </span>
-          </span>
-        </button>
-
-        <Button
-          type="button"
-          className="mt-3 h-10 w-full rounded-[8px] bg-white font-bold text-[#111111] hover:bg-[#E8E8E8]"
-          disabled={joining}
-          onClick={() => void handleJoinRequest()}
-        >
-          {joining ? "Sending..." : "Join as Developer"}
-        </Button>
-        {joinMessage ? (
-          <p
-            className={cn(
-              "mt-2 text-xs text-red-300",
-              joinMessage.includes("sent") && "text-[#83DDAE]",
-            )}
+      {SHOW_DEVELOPER_CONTROLS ? (
+        <section className="rounded-[8px] border border-white/[0.04] bg-[#212121] p-4">
+          <button
+            type="button"
+            className="mt-5 flex w-full items-center justify-between rounded-[8px] border border-[#2A2A2A] bg-[#0D0D0D] px-3 py-2.5 text-left transition hover:border-white/20"
+            onClick={() => setModalOpen(true)}
           >
-            {joinMessage}
-          </p>
-        ) : null}
-      </section>
+            <span className="flex min-w-0 items-center gap-2.5">
+              <UsersIcon
+                className="size-4 shrink-0 text-[#A0A0A0]"
+                aria-hidden="true"
+              />
+              <span>
+                <span className="block text-xs font-medium text-white">
+                  Developers
+                </span>
+                <span className="block text-[11px] text-[#777777]">
+                  {developers.length} people
+                </span>
+              </span>
+            </span>
+            <span className="flex -space-x-2 pl-3">
+              {developers.slice(0, 3).map((developer) => (
+                <DeveloperAvatar key={developer._id} developer={developer} />
+              ))}
+              <span className="grid size-7 place-items-center rounded-full border border-[#0D0D0D] bg-[#2A2A2A] text-[#B8B8B8]">
+                <PlusIcon className="size-3.5" aria-hidden="true" />
+              </span>
+            </span>
+          </button>
 
-      {modalOpen ? (
+          <Button
+            type="button"
+            className="mt-3 h-10 w-full rounded-[8px] bg-white font-bold text-[#111111] hover:bg-[#E8E8E8]"
+            disabled={joining}
+            onClick={() => void handleJoinRequest()}
+          >
+            {joining ? "Sending..." : "Join as Developer"}
+          </Button>
+          {joinMessage ? (
+            <p
+              className={cn(
+                "mt-2 text-xs text-red-300",
+                joinMessage === JOIN_REQUEST_SENT_MESSAGE && "text-[#83DDAE]",
+              )}
+            >
+              {joinMessage}
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+
+      {SHOW_DEVELOPER_CONTROLS && modalOpen ? (
         <DevelopersModal
           developers={developers}
           productName={productName}
@@ -182,7 +168,7 @@ function DevelopersModal({
             Meet the Engineers
           </h2>
           <p className="mt-2 text-sm leading-6 text-white/45">
-            {developers.length} engineers are shipping {productName}.
+            {productName}を開発しているエンジニアは{developers.length}人です。
           </p>
         </header>
 

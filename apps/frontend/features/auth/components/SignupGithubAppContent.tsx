@@ -43,8 +43,7 @@ export function SignupGithubAppContent({
 
           <h1 className={styles.title}>Connect your GitHub</h1>
           <p className={styles.subtitle}>
-            Quine reads your README and dependency files to auto-build your
-            tech stack. Your source code is never touched.
+            QuineはREADMEと依存関係ファイルを読み取り、技術スタックを自動で整理します。ソースコードには一切触れません。
           </p>
           {error ? <p className={styles.errorText}>{error}</p> : null}
 
@@ -104,11 +103,10 @@ export function SignupGithubAppContent({
           />
 
           <p className={styles.note}>
-            Read-only by GitHub App permissions — writing back is physically
-            impossible.
+            GitHub Appの権限は読み取り専用のため、Quineから書き込むことはできません。
             <br />
-            You can revoke access anytime in{" "}
-            <Link href="/settings">Settings</Link>.
+            アクセスは<Link href="/settings">Settings</Link>
+            からいつでも解除できます。
           </p>
         </section>
       </main>
@@ -131,7 +129,7 @@ function ExistingInstallations({
   if (loading) {
     return (
       <div className={styles.installations}>
-        <p className={styles.installationsTitle}>Checking existing installs...</p>
+        <p className={styles.installationsTitle}>既存の連携を確認しています...</p>
       </div>
     );
   }
@@ -155,7 +153,7 @@ function ExistingInstallations({
             className={styles.installationItem}
           >
             <span>
-              {installation.accountLogin ?? "Pending verification"} ·{" "}
+              {installation.accountLogin ?? "確認待ち"} ·{" "}
               {installation.accountType ?? "GitHub"}
             </span>
             <span>

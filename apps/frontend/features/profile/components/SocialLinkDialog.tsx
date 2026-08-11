@@ -70,7 +70,7 @@ export function SocialLinkDialog({
           {initialValue ? "Edit social link" : "Add social link"}
         </h3>
         <p className="mt-1.5 text-xs text-white/50">
-          Pick an icon and paste your link
+          アイコンを選び、リンクを貼り付けてください
         </p>
 
         <div className="mt-5 space-y-3">

@@ -159,7 +159,10 @@ const productAiRunAttachment = v.object({
   size: v.number(),
 });
 
-const productAssetKind = v.literal("screenshot");
+const productAssetKind = v.union(
+  v.literal("screenshot"),
+  v.literal("content_image"),
+);
 
 const productAiMarkdownEdit = v.object({
   kind: productAiMarkdownEditKind,
@@ -307,6 +310,7 @@ export default defineSchema({
 
   productAssets: defineTable({
     productId: v.id("products"),
+    assetKey: v.optional(v.string()),
     createdBy: v.id("users"),
     kind: productAssetKind,
     storageId: v.id("_storage"),

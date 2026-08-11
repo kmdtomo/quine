@@ -1,5 +1,6 @@
 import { ConvexError } from "convex/values";
 
+import { profileBannerGalleryPaths } from "../../../data/profile-banner-gallery";
 import type { Doc, Id } from "../../_generated/dataModel";
 import type { MutationCtx } from "../../_generated/server";
 import { consumeUploadIntent } from "../files/consumeUploadIntent";
@@ -16,14 +17,7 @@ const MAX_BIO_LENGTH = 120;
 const MAX_COMPANY_LENGTH = 100;
 const MAX_NAME_LENGTH = 80;
 const MAX_ROLE_LENGTH = 80;
-const ALLOWED_GALLERY_BANNERS = new Set([
-  "/background/drew-beamer-pek8uLQauMk-unsplash.jpg",
-  "/background/ivan-bandura-WhIff5iuW-E-unsplash.jpg",
-  "/lp/tech_stack_bg.jpg",
-  "/profile/banner-aurora.jpg",
-  "/profile/banner-city.jpg",
-  "/profile/banner-field.jpg",
-]);
+const ALLOWED_GALLERY_BANNERS = new Set<string>(profileBannerGalleryPaths);
 
 type CompleteProfileOnboardingArgs = {
   banner?: string | null;

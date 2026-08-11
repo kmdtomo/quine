@@ -24,7 +24,7 @@ export function ConnectionAddDialog({
   async function handleAdd() {
     const normalizedUsername = normalizeUsername(username);
     if (!normalizedUsername) {
-      setError("Username is required.");
+      setError("ユーザー名を入力してください。");
       return;
     }
 
@@ -60,7 +60,7 @@ export function ConnectionAddDialog({
         Add connection
       </h3>
       <p className="mt-1.5 text-xs text-white/50">
-        Enter a Quine username
+        Quineのユーザー名を入力してください
       </p>
 
       <div className="mt-5 space-y-3">

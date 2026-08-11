@@ -1,13 +1,13 @@
 "use client";
 
 import { useMemo, useRef } from "react";
-import Link from "next/link";
 import {
   ChevronLeftIcon,
   Grid2X2Icon,
   XIcon,
 } from "lucide-react";
 
+import { TechnologyDetailLink } from "@/components/tech-stack/TechnologyDetailLink";
 import { TechnologyLogo } from "@/components/tech-stack/TechnologyLogo";
 import { cn } from "@/lib/utils";
 
@@ -124,8 +124,8 @@ function TechItem({
   technology: ProfileTechnology;
 }) {
   return (
-    <Link
-      href={`/tech-stack/${encodeURIComponent(technology.technologyKey)}`}
+    <TechnologyDetailLink
+      technologyKey={technology.technologyKey}
       className={cn(
         "ml-1 flex w-24 shrink-0 flex-col items-center text-center",
         categoryView ? "mt-0" : "mt-8",
@@ -148,7 +148,7 @@ function TechItem({
       <span className="mt-2 text-xs text-white/35">
         {formatYears(technology.years)}
       </span>
-    </Link>
+    </TechnologyDetailLink>
   );
 }
 

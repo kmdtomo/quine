@@ -10,6 +10,7 @@ import {
 
 import { FieldGroup, GithubIcon } from "./ProductEditPrimitives";
 import { ProductContentEditor } from "./ProductContentEditor";
+import type { ProductContentImageAsset } from "./ProductContentEditor";
 import {
   getProjectTypeLabel,
   getTeamSizeLabel,
@@ -18,6 +19,7 @@ import {
 
 type ProductDetailProjectSectionProps = {
   content: string;
+  contentImageAssets: readonly ProductContentImageAsset[];
   editHref: string | undefined;
   githubUrl: string | undefined;
   logo: string | undefined;
@@ -35,6 +37,7 @@ const detailValueClass =
 
 export function ProductDetailProjectSection({
   content,
+  contentImageAssets,
   editHref,
   githubUrl,
   logo,
@@ -113,7 +116,11 @@ export function ProductDetailProjectSection({
 
       <section className="flex flex-col gap-2 border-t border-white/[0.06] pt-6">
         <h2 className="text-sm font-semibold text-white">Content</h2>
-        <ProductContentEditor readOnly value={content} />
+        <ProductContentEditor
+          readOnly
+          imageAssets={contentImageAssets}
+          value={content}
+        />
       </section>
 
       {screenshots.length > 0 ? (

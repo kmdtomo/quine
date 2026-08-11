@@ -7,7 +7,7 @@ import { usePreloadedQuery, type Preloaded } from "convex/react";
 
 import { AppHeader } from "@/components/app/AppHeader";
 
-import { ProductDetailDevelopersSection } from "./ProductDetailDevelopersSection";
+import { ProductCreatorCard } from "./ProductCreatorCard";
 import { ProductDetailProjectSection } from "./ProductDetailProjectSection";
 import { ProductTechPanelSection } from "./ProductTechPanelSection";
 import type { ProductTechnology } from "./product-ui";
@@ -53,11 +53,12 @@ export function ProductDetailContent({
     <div className="min-h-svh bg-[#1A1A1A] text-white">
       <AppHeader />
 
-      <main className="min-h-svh pt-[92px] pb-12">
+      <main className="h-svh overflow-y-auto pt-[92px] pb-12">
         <div className="mx-auto w-full max-w-[1280px] px-4">
           <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-8 max-lg:grid-cols-1">
             <ProductDetailProjectSection
               content={product.content}
+              contentImageAssets={product.contentImageAssets}
               editHref={
                 product.viewerCanEdit
                   ? `/products/${product._id}/edit`
@@ -74,16 +75,11 @@ export function ProductDetailContent({
               teamSize={product.teamSize}
             />
 
-            <div className="min-w-0 space-y-5">
+            <div className="min-w-0 space-y-3">
+              <ProductCreatorCard creator={product.author} />
               <ProductTechPanelSection
                 className="static max-h-none"
                 groups={groupedTechnologies}
-              />
-              <ProductDetailDevelopersSection
-                author={product.author}
-                developers={product.developers}
-                productId={product._id}
-                productName={product.name}
               />
             </div>
           </div>

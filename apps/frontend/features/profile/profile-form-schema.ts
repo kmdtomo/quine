@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { profileBannerGalleryPaths } from "@data/profile-banner-gallery";
+
 export type ProfileSocialPlatform =
   | "facebook"
   | "github"
@@ -31,52 +33,45 @@ export const profileSocialLinkSchema = z.object({
       "youtube",
     ],
     {
-      error: "Choose a supported social platform.",
+      error: "対応しているソーシャルサービスを選択してください。",
     },
   ),
   url: z
     .string()
     .trim()
-    .max(2_048, "Social link is too long.")
-    .refine(isSafeHttpUrl, "Use a valid http or https URL."),
+    .max(2_048, "ソーシャルリンクが長すぎます。")
+    .refine(isSafeHttpUrl, "正しいhttpまたはhttpsのURLを入力してください。"),
 });
 
 export const profileBannerGallerySchema = z.enum(
-  [
-    "/background/drew-beamer-pek8uLQauMk-unsplash.jpg",
-    "/lp/tech_stack_bg.jpg",
-    "/background/ivan-bandura-WhIff5iuW-E-unsplash.jpg",
-    "/profile/banner-city.jpg",
-    "/profile/banner-aurora.jpg",
-    "/profile/banner-field.jpg",
-  ],
+  profileBannerGalleryPaths,
   {
-    error: "Choose a banner from the available gallery.",
+    error: "用意された画像からバナーを選択してください。",
   },
 );
 
 export const profileFormSchema = z
   .object({
     banner: profileBannerGallerySchema.optional(),
-    bio: z.string().trim().max(120, "Bio must be 120 characters or fewer."),
+    bio: z.string().trim().max(120, "Bioは120文字以内で入力してください。"),
     company: z
       .string()
       .trim()
-      .min(1, "Company is required.")
-      .max(100, "Company is too long."),
+      .min(1, "Companyを入力してください。")
+      .max(100, "Companyは100文字以内で入力してください。"),
     name: z
       .string()
       .trim()
-      .min(1, "Display name is required.")
-      .max(80, "Display name is too long."),
+      .min(1, "表示名を入力してください。")
+      .max(80, "表示名は80文字以内で入力してください。"),
     role: z
       .string()
       .trim()
-      .min(1, "Role is required.")
-      .max(80, "Role is too long."),
+      .min(1, "Roleを入力してください。")
+      .max(80, "Roleは80文字以内で入力してください。"),
     socialLinks: z
       .array(profileSocialLinkSchema)
-      .max(4, "You can add up to four social links."),
+      .max(4, "ソーシャルリンクは4件まで追加できます。"),
   })
   .superRefine((value, ctx) => {
     const platforms = new Set<string>();
@@ -84,7 +79,7 @@ export const profileFormSchema = z
       if (platforms.has(link.platform)) {
         ctx.addIssue({
           code: "custom",
-          message: "Each social platform can only be added once.",
+          message: "同じソーシャルサービスは1件だけ追加できます。",
           path: ["socialLinks", index, "platform"],
         });
       }

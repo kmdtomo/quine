@@ -62,7 +62,7 @@ export function applyMarkdownProposal(
   if (proposal.kind === "comment_only") {
     return {
       ok: false,
-      reason: "This proposal is feedback only.",
+      reason: "この提案はフィードバックのみです。",
     };
   }
 
@@ -70,7 +70,7 @@ export function applyMarkdownProposal(
   if (proposal.baseContentHash !== currentHash) {
     return {
       ok: false,
-      reason: "Markdown changed after this proposal was created.",
+      reason: "提案の作成後にMarkdownが変更されました。",
     };
   }
 
@@ -79,7 +79,7 @@ export function applyMarkdownProposal(
     if (markdown === null) {
       return {
         ok: false,
-        reason: "Proposal does not contain Markdown.",
+        reason: "提案にMarkdownが含まれていません。",
       };
     }
     return { markdown, ok: true };
@@ -91,14 +91,14 @@ export function applyMarkdownProposal(
     if (edit === undefined || markdown === undefined) {
       return {
         ok: false,
-        reason: "Selection proposal does not contain replacement Markdown.",
+        reason: "選択範囲の提案に置き換え用のMarkdownが含まれていません。",
       };
     }
     const range = getEditRange(edit, selection);
     if (range === null || !isValidRange(currentMarkdown, range)) {
       return {
         ok: false,
-        reason: "Selection is no longer available.",
+        reason: "選択範囲を利用できません。",
       };
     }
     return {
@@ -117,7 +117,7 @@ export function applyMarkdownProposal(
 
   return {
     ok: false,
-    reason: "Unsupported Markdown proposal.",
+    reason: "対応していないMarkdownの提案です。",
   };
 }
 
@@ -132,7 +132,7 @@ function applyInsertEdits(
     if (edit.markdown === undefined) {
       return {
         ok: false,
-        reason: "Insert proposal does not contain Markdown.",
+        reason: "挿入の提案にMarkdownが含まれていません。",
       };
     }
 
@@ -140,7 +140,7 @@ function applyInsertEdits(
     if (index === null) {
       return {
         ok: false,
-        reason: "Insert target could not be found.",
+        reason: "挿入先が見つかりません。",
       };
     }
 
@@ -167,7 +167,7 @@ function applyPatchEdits(
   if (patchEdits.length === 0) {
     return {
       ok: false,
-      reason: "Patch proposal does not contain valid ranges.",
+      reason: "修正の提案に有効な範囲が含まれていません。",
     };
   }
 
@@ -177,7 +177,7 @@ function applyPatchEdits(
     if (range === null || !isValidRange(markdown, range)) {
       return {
         ok: false,
-        reason: "Patch range is no longer valid.",
+        reason: "修正範囲が無効になりました。",
       };
     }
     markdown = replaceRange(markdown, range.start, range.end, edit.markdown ?? "");

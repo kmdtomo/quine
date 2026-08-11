@@ -8,6 +8,7 @@ import { useForm, useWatch } from "react-hook-form";
 
 import { useConvexAuth } from "@convex-dev/auth/react";
 import { api } from "@convex/_generated/api";
+import type { Id } from "@convex/_generated/dataModel";
 import {
   useAction,
   useMutation,
@@ -29,6 +30,10 @@ import { ProductTechPanelSection } from "./ProductTechPanelSection";
 import { ProductTechSelectionModal } from "./ProductTechSelectionModal";
 import { getProductHref } from "./product-ui";
 import { getProductErrorMessage } from "../product-error";
+import {
+  getProductContentImageAssetKeys,
+  normalizeProductContentImageAlt,
+} from "../product-content-editor-config";
 import { uploadProductImage } from "../upload-product-image";
 import {
   productEditFormSchema,
@@ -41,6 +46,7 @@ type ProductEditContentProps = {
 };
 
 const MAX_SOURCE_IMAGE_BYTES = 6 * 1024 * 1024;
+const MAX_CONTENT_IMAGES = 20;
 const PRODUCT_EDIT_FORM_ID = "product-edit-form";
 
 export function ProductEditContent({
@@ -54,6 +60,8 @@ export function ProductEditContent({
   const importProductRepository = useAction(api.githubAction.importProductRepository);
   const createUploadIntent = useMutation(api.files.createUploadIntent);
   const finalizeUpload = useMutation(api.files.finalizeUpload);
+  const discardUpload = useMutation(api.files.discardUpload);
+  const removeContentImage = useMutation(api.products.removeContentImage);
   const saveProduct = useMutation(api.products.saveForm);
   const product = editData?.product ?? null;
   const isCreating = editData !== null && product === null;
@@ -99,6 +107,19 @@ export function ProductEditContent({
   const [logo, setLogo] = useState<string | undefined>(product?.logo);
   const [logoStorageId, setLogoStorageId] = useState(product?.logoStorageId);
   const [logoChanged, setLogoChanged] = useState(false);
+  const [contentImageAssets, setContentImageAssets] = useState<
+    Array<{
+      assetKey: string;
+      pending: boolean;
+      storageId: Id<"_storage">;
+      url: string;
+    }>
+  >(
+    product?.contentImageAssets.map((asset) => ({
+      ...asset,
+      pending: false,
+    })) ?? [],
+  );
   const [repoModalOpen, setRepoModalOpen] = useState(isCreating);
   const [repoImportLoaded, setRepoImportLoaded] = useState(false);
   const [repoImportLoading, setRepoImportLoading] = useState(false);
@@ -170,7 +191,7 @@ export function ProductEditContent({
         setRepoImportError(
           getProductErrorMessage(
             unknownError,
-            "Could not load GitHub repositories.",
+            "GitHubのリポジトリを読み込めませんでした。",
           ),
         );
       })
@@ -216,7 +237,7 @@ export function ProductEditContent({
 
   function handleImportRepository(repositoryFullName: string) {
     if (product?._id === undefined && draftKey === undefined) {
-      setRepoImportError("Reload this page to restore the product draft.");
+      setRepoImportError("ページを再読み込みして、プロダクトの下書きを復元してください。");
       return;
     }
     setImportingRepository(repositoryFullName);
@@ -250,7 +271,7 @@ export function ProductEditContent({
         setRepoImportError(
           getProductErrorMessage(
             unknownError,
-            "Could not import that repository.",
+            "リポジトリを読み込めませんでした。",
           ),
         );
       })
@@ -265,12 +286,12 @@ export function ProductEditContent({
       return;
     }
     if (!file.type.startsWith("image/")) {
-      setError("Logo must be an image.");
+      setError("ロゴには画像ファイルを選択してください。");
       input.value = "";
       return;
     }
     if (file.size > MAX_SOURCE_IMAGE_BYTES) {
-      setError("Logo must be 6MB or smaller.");
+      setError("ロゴ画像は6MB以下にしてください。");
       input.value = "";
       return;
     }
@@ -290,10 +311,86 @@ export function ProductEditContent({
       setLogoChanged(true);
       setError(null);
     } catch {
-      setError("Could not upload that logo.");
+      setError("ロゴ画像をアップロードできませんでした。");
     } finally {
       setUploadingImages((count) => count - 1);
       input.value = "";
+    }
+  }
+
+  async function handleContentImageUpload(file: File) {
+    if (
+      getProductContentImageAssetKeys(getValues("content")).size >=
+      MAX_CONTENT_IMAGES
+    ) {
+      setError(`Contentの画像は${MAX_CONTENT_IMAGES}枚まで追加できます。`);
+      throw new Error("TOO_MANY_CONTENT_IMAGES");
+    }
+    if (!file.type.startsWith("image/")) {
+      setError("Contentには画像ファイルを選択してください。");
+      throw new Error("INVALID_CONTENT_IMAGE_TYPE");
+    }
+    if (file.size > MAX_SOURCE_IMAGE_BYTES) {
+      setError("Contentの画像は6MB以下にしてください。");
+      throw new Error("CONTENT_IMAGE_TOO_LARGE");
+    }
+
+    setUploadingImages((count) => count + 1);
+    try {
+      const storageId = await uploadProductImage(
+        file,
+        () => createUploadIntent({ purpose: "product_content_image" }),
+        finalizeUpload,
+      );
+      const previewUrl = URL.createObjectURL(file);
+      const assetKey = crypto.randomUUID();
+      const altText = normalizeProductContentImageAlt(
+        file.name.replace(/\.[^.]+$/, ""),
+      );
+      localObjectUrlsRef.current.add(previewUrl);
+      setContentImageAssets((assets) => [
+        ...assets,
+        { assetKey, pending: true, storageId, url: previewUrl },
+      ]);
+      setError(null);
+      return { altText, assetKey, src: previewUrl };
+    } catch (unknownError: unknown) {
+      setError("Contentの画像をアップロードできませんでした。");
+      throw unknownError;
+    } finally {
+      setUploadingImages((count) => count - 1);
+    }
+  }
+
+  async function handleContentImageDelete(assetKey: string) {
+    const asset = contentImageAssets.find(
+      (candidate) => candidate.assetKey === assetKey,
+    );
+    try {
+      if (asset?.pending) {
+        await discardUpload({
+          purpose: "product_content_image",
+          storageId: asset.storageId,
+        });
+      } else if (product?._id !== undefined) {
+        await removeContentImage({ assetKey, productId: product._id });
+      }
+
+      if (asset !== undefined) {
+        releaseLocalObjectUrl(asset.url);
+      }
+      setContentImageAssets((assets) =>
+        assets.filter((candidate) => candidate.assetKey !== assetKey),
+      );
+      setError(null);
+    } catch (unknownError: unknown) {
+      setError(
+        getProductErrorMessage(
+          unknownError,
+          "Contentの画像を削除できませんでした。",
+        ),
+      );
+      throw unknownError;
     }
   }
 
@@ -314,11 +411,11 @@ export function ProductEditContent({
 
   async function handleValidSubmit(values: ProductEditFormValues) {
     if (product?._id === undefined && draftKey === undefined) {
-      setError("Reload this page to restore the product draft.");
+      setError("ページを再読み込みして、プロダクトの下書きを復元してください。");
       return;
     }
     if (uploadingImages > 0) {
-      setError("Please wait for image uploads to finish.");
+      setError("画像のアップロードが完了するまでお待ちください。");
       return;
     }
 
@@ -326,6 +423,10 @@ export function ProductEditContent({
     try {
       const result = await saveProduct({
         content: values.content,
+        contentImageAssets: contentImageAssets.map((asset) => ({
+          assetKey: asset.assetKey,
+          storageId: asset.storageId,
+        })),
         ...(product?._id === undefined ? { draftKey } : {}),
         ...(values.githubUrl.trim().length === 0
           ? {}
@@ -347,7 +448,7 @@ export function ProductEditContent({
       router.push(getProductHref(viewerUsername, result.slug));
     } catch (unknownError: unknown) {
       setError(
-        getProductErrorMessage(unknownError, "Could not save product."),
+        getProductErrorMessage(unknownError, "プロダクトを保存できませんでした。"),
       );
     }
   }
@@ -376,6 +477,7 @@ export function ProductEditContent({
           <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-8 max-lg:grid-cols-1">
             <ProductEditFormSection
               content={content}
+              contentImageAssets={contentImageAssets}
               error={error ?? validationError}
               formId={PRODUCT_EDIT_FORM_ID}
               githubUrl={githubUrl}
@@ -392,6 +494,8 @@ export function ProductEditContent({
                   shouldValidate: formState.isSubmitted,
                 })
               }
+              onContentImageUpload={handleContentImageUpload}
+              onContentImageDelete={handleContentImageDelete}
               onGithubUrlChange={(value) =>
                 setValue("githubUrl", value, {
                   shouldDirty: true,

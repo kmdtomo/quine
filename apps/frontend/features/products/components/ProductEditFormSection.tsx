@@ -1,5 +1,7 @@
 import type { ChangeEvent, FormEvent } from "react";
 
+import type { ProductContentImageUploadResult } from "../product-content-image-command";
+import type { ProductContentImageAsset } from "./ProductContentEditor";
 import { ProductEditContentEditorSection } from "./ProductEditContentEditorSection";
 import { ProductEditProjectHeaderSection } from "./ProductEditProjectHeaderSection";
 import { ProductEditProjectInfoSection } from "./ProductEditProjectInfoSection";
@@ -10,12 +12,17 @@ import {
 
 type ProductEditFormSectionProps = {
   content: string;
+  contentImageAssets: readonly ProductContentImageAsset[];
   error: string | null;
   formId: string;
   githubUrl: string;
   logo: string | undefined;
   name: string;
   onContentChange: (value: string) => void;
+  onContentImageDelete: (assetKey: string) => Promise<void>;
+  onContentImageUpload: (
+    file: File,
+  ) => Promise<ProductContentImageUploadResult>;
   onGithubUrlChange: (value: string) => void;
   onLogoChange: (event: ChangeEvent<HTMLInputElement>) => void;
   onLogoRemove: () => void;
@@ -35,12 +42,15 @@ type ProductEditFormSectionProps = {
 
 export function ProductEditFormSection({
   content,
+  contentImageAssets,
   error,
   formId,
   githubUrl,
   logo,
   name,
   onContentChange,
+  onContentImageDelete,
+  onContentImageUpload,
   onGithubUrlChange,
   onLogoChange,
   onLogoRemove,
@@ -90,7 +100,10 @@ export function ProductEditFormSection({
 
         <ProductEditContentEditorSection
           content={content}
+          imageAssets={contentImageAssets}
           onContentChange={onContentChange}
+          onImageDelete={onContentImageDelete}
+          onImageUpload={onContentImageUpload}
         />
       </div>
       {error ? (

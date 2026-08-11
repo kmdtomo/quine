@@ -77,8 +77,7 @@ export function ProductSection() {
           </RevealOnScroll>
           <RevealOnScroll delay={180}>
             <p className={styles.lead}>
-              Behind every product is a stack &mdash; and that stack{" "}
-              <strong>is the story</strong> of how it was built.
+              プロダクトを構築する技術スタックを可視化。使われている技術と、その組み合わせがひと目でわかります。
             </p>
           </RevealOnScroll>
         </div>

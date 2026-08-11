@@ -25,9 +25,7 @@ export function ProfileSection() {
           </RevealOnScroll>
           <RevealOnScroll delay={180}>
             <p className={styles.lead}>
-              Stop writing &ldquo;proficient in React.&rdquo;{" "}
-              <strong>Show the stack you ship with</strong> — and let people
-              scroll through it.
+              GitHubアカウントごとに散らばった技術スタックを、ひとつのプロフィールに。
             </p>
           </RevealOnScroll>
         </div>

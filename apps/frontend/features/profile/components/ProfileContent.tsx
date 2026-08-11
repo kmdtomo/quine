@@ -345,7 +345,7 @@ export function ProfileContent({
   function selectBannerFromGallery(src: string) {
     const parsedBanner = profileBannerGallerySchema.safeParse(src);
     if (!parsedBanner.success) {
-      setProfileError("Choose a banner from the available gallery.");
+      setProfileError("用意された画像からバナーを選択してください。");
       return;
     }
     revokeObjectUrl(bannerObjectUrlRef);
@@ -571,11 +571,11 @@ function handleImageSelection(
     return false;
   }
   if (!ALLOWED_PROFILE_IMAGE_TYPES.has(file.type)) {
-    setError("Use a JPEG, PNG, WebP, or GIF image.");
+    setError("JPEG、PNG、WebP、GIF形式の画像を選択してください。");
     return false;
   }
   if (file.size > MAX_SOURCE_IMAGE_BYTES) {
-    setError("Image must be 6MB or smaller.");
+    setError("画像は6MB以下にしてください。");
     return false;
   }
 

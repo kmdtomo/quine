@@ -1,12 +1,8 @@
-import Link from "next/link";
+import { ProductCard } from "@/features/products/components/ProductCard";
 
 import { getProductHref } from "../profile-links";
 import type { ProfileProduct } from "../profile-types";
-import {
-  EmptyState,
-  ProductLogo,
-  TechBadges,
-} from "./profile-ui";
+import { EmptyState } from "./profile-ui";
 
 export function ProfileProductsSection({
   onCreate,
@@ -31,42 +27,12 @@ export function ProfileProductsSection({
       <div className="-m-1 min-h-0 flex-1 space-y-3 overflow-y-auto p-1 pr-3">
         {products.length > 0 ? (
           products.map((product) => (
-            <Link
+            <ProductCard
               key={product._id}
+              headingLevel={3}
               href={getProductHref(username, product.slug)}
-              className="rounded-lg border border-[#3A3A3A] bg-[#1E1E1E] p-4 transition hover:border-primary/50 max-[1024px]:p-3"
-            >
-              <header className="mb-3 flex items-start gap-3">
-                <ProductLogo
-                  logo={product.logo}
-                  name={product.name}
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex min-w-0 items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex min-w-0 items-baseline gap-2">
-                        <h3 className="truncate text-sm font-bold text-white">
-                          {product.name}
-                        </h3>
-                        <span className="text-sm text-white/30">/</span>
-                        <span className="shrink-0 text-xs text-white/50">
-                          {getProjectTypeLabel(product.projectType)}
-                        </span>
-                      </div>
-                      <p className="mt-1 flex items-center gap-2 text-xs text-white/35 before:block before:h-0.5 before:w-4 before:bg-white/30">
-                        {product.tagline}
-                      </p>
-                    </div>
-                    <TechBadges
-                      technologies={product.technologies}
-                    />
-                  </div>
-                </div>
-              </header>
-              <p className="max-h-10 overflow-hidden text-xs leading-5 text-white/55">
-                {product.content}
-              </p>
-            </Link>
+              product={product}
+            />
           ))
         ) : (
           <EmptyState
@@ -99,14 +65,4 @@ export function getProjectSummary(products: ProfileProduct[]) {
     },
     { openSource: 0, personal: 0, work: 0 },
   );
-}
-
-function getProjectTypeLabel(projectType: string) {
-  if (projectType === "open_source") {
-    return "OSS";
-  }
-  if (projectType === "personal") {
-    return "Personal";
-  }
-  return "Work";
 }

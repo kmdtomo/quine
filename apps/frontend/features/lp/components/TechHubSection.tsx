@@ -45,10 +45,7 @@ export function TechHubSection() {
           </RevealOnScroll>
           <RevealOnScroll delay={180}>
             <p className={styles.lead}>
-              Tap any logo. Meet the{" "}
-              <strong>products built with it</strong> and the{" "}
-              <strong>engineers shipping them</strong>. Each stack is its own
-              community page.
+              全てのプロダクトには技術スタックが、全ての技術スタックにはプロダクトが紐づいています
             </p>
           </RevealOnScroll>
         </div>

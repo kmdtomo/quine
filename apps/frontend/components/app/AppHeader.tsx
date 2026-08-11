@@ -2,16 +2,20 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Grid2X2Icon,
   HomeIcon,
   LinkIcon,
+  LogOutIcon,
   PencilIcon,
   SearchIcon,
 } from "lucide-react";
 
-import { useConvexAuth } from "@convex-dev/auth/react";
+import {
+  useAuthActions,
+  useConvexAuth,
+} from "@convex-dev/auth/react";
 import { api } from "@convex/_generated/api";
 import { useQuery } from "convex/react";
 
@@ -65,6 +69,8 @@ export function AppHeader({
   guideHref = VIEWER_HOME_RESOLVER_HREF,
 }: AppHeaderProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { signOut } = useAuthActions();
   const { isAuthenticated, isLoading } = useConvexAuth();
   const viewer = useQuery(api.users.getMe, isAuthenticated ? {} : "skip");
   const viewerHomeHref = getViewerHomeHref({
@@ -74,6 +80,7 @@ export function AppHeader({
   const activeItem = getActiveItem(pathname);
   const [createOpen, setCreateOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   async function copyPageLink() {
     try {
@@ -83,6 +90,16 @@ export function AppHeader({
     } catch {
       setCopied(false);
     }
+  }
+
+  async function handleSignOut() {
+    if (signingOut) {
+      return;
+    }
+
+    setSigningOut(true);
+    await signOut();
+    router.replace("/");
   }
 
   return (
@@ -194,7 +211,23 @@ export function AppHeader({
             </ul>
           </nav>
 
-          <div aria-hidden="true" />
+          <div className="pointer-events-auto flex items-center justify-self-end">
+            {isAuthenticated && !guided ? (
+              <button
+                type="button"
+                className="inline-flex h-9 items-center gap-1.5 px-1 text-xs font-medium text-white/45 transition hover:text-white disabled:pointer-events-none disabled:opacity-45"
+                disabled={signingOut}
+                onClick={() => void handleSignOut()}
+              >
+                <LogOutIcon
+                  data-icon="inline-start"
+                  className="size-3.5"
+                  aria-hidden="true"
+                />
+                {signingOut ? "Signing out..." : "Log out"}
+              </button>
+            ) : null}
+          </div>
         </div>
       </header>
 

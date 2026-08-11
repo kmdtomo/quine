@@ -96,7 +96,7 @@ export function TechStackOnboardingModal({
         {phase === "manual" ? <ManualState onClose={onClose} /> : null}
         {phase === "error" ? (
           <ErrorState
-            message={modalError ?? "Something went wrong."}
+            message={modalError ?? "問題が発生しました。"}
             onManual={onManual}
             onRetry={onRetry}
           />
@@ -116,8 +116,7 @@ function ConnectState({ onManual }: { onManual: () => void }) {
         Connect your GitHub
       </h2>
       <p className="mt-3 text-[13px] leading-6 text-white/50">
-        Quine reads dependency files to build your tech stack. Repository
-        selection happens on GitHub.
+        Quineは依存関係ファイルを読み取り、技術スタックを整理します。対象リポジトリはGitHub上で選択します。
       </p>
       <Link
         href="/api/signup/github-app/install"
@@ -203,8 +202,7 @@ function DoneState({
         We picked these from your repos
       </h2>
       <p className="mt-2 text-[13px] leading-6 text-white/50">
-        Adjust your tech stack - and set years of experience for each. Quine
-        does not guess years.
+        技術スタックを確認し、それぞれの経験年数を設定してください。Quineが経験年数を推測することはありません。
       </p>
       <div className="my-6 flex max-h-[112px] flex-wrap justify-center gap-2 overflow-hidden">
         {technologies.map((technology) => (
@@ -244,8 +242,7 @@ function ManualState({ onClose }: { onClose: () => void }) {
         Build your tech stack
       </h2>
       <p className="mt-2 text-[13px] leading-6 text-white/50">
-        Pick the technologies you ship with - and set years of experience for
-        each.
+        使っている技術を選び、それぞれの経験年数を設定してください。
       </p>
       <button
         type="button"
