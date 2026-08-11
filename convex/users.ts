@@ -5,12 +5,12 @@ import type { Doc, Id } from "./_generated/dataModel";
 import {
   mutation,
   query,
-  type MutationCtx,
   type QueryCtx,
 } from "./_generated/server";
 import {
   completeProfileOnboarding as completeProfileOnboardingUseCase,
 } from "./application/profile/completeProfileOnboarding";
+import { resolveProfileImage } from "./application/profile/resolveProfileImage";
 import { MAX_PRODUCT_TECHNOLOGIES } from "./application/products/productInput";
 import { getSafeStoredSocialLinks } from "./application/profile/socialLinks";
 import { resolveProductLogo } from "./application/products/productAssets";
@@ -451,23 +451,19 @@ export const completeProfileOnboarding = mutation({
   },
 });
 
-type ProfileMediaCtx = MutationCtx | QueryCtx;
-
 async function resolveProfileMedia(
-  ctx: ProfileMediaCtx,
+  ctx: QueryCtx,
   user: Doc<"users">,
 ) {
   const [bannerUrl, profileImageUrl] = await Promise.all([
     user.bannerStorageId === undefined
       ? null
       : ctx.storage.getUrl(user.bannerStorageId),
-    user.profileImageStorageId === undefined
-      ? null
-      : ctx.storage.getUrl(user.profileImageStorageId),
+    resolveProfileImage(ctx, user),
   ]);
 
   return {
     banner: bannerUrl ?? user.banner,
-    image: profileImageUrl ?? user.image,
+    image: profileImageUrl,
   };
 }

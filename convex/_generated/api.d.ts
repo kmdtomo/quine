@@ -55,6 +55,7 @@ import type * as application_products_productInput from "../application/products
 import type * as application_products_removeProductContentImage from "../application/products/removeProductContentImage.js";
 import type * as application_products_saveProductForm from "../application/products/saveProductForm.js";
 import type * as application_profile_completeProfileOnboarding from "../application/profile/completeProfileOnboarding.js";
+import type * as application_profile_resolveProfileImage from "../application/profile/resolveProfileImage.js";
 import type * as application_profile_socialLinks from "../application/profile/socialLinks.js";
 import type * as auth from "../auth.js";
 import type * as connections from "../connections.js";
@@ -153,6 +154,7 @@ declare const fullApi: ApiFromModules<{
   "application/products/removeProductContentImage": typeof application_products_removeProductContentImage;
   "application/products/saveProductForm": typeof application_products_saveProductForm;
   "application/profile/completeProfileOnboarding": typeof application_profile_completeProfileOnboarding;
+  "application/profile/resolveProfileImage": typeof application_profile_resolveProfileImage;
   "application/profile/socialLinks": typeof application_profile_socialLinks;
   auth: typeof auth;
   connections: typeof connections;

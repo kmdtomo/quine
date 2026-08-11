@@ -11,6 +11,7 @@ import {
 } from "./application/products/productAccess";
 import { resolveProductLogo } from "./application/products/productAssets";
 import { MAX_PRODUCT_TECHNOLOGIES } from "./application/products/productInput";
+import { resolveProfileImage } from "./application/profile/resolveProfileImage";
 import { addProductTechnology } from "./application/productTechnologies/addProductTechnology";
 import { MAX_PRODUCT_TECHNOLOGY_RELATIONS } from "./application/productTechnologies/productTechnologyLimits";
 import { reorderProductTechnologies } from "./application/productTechnologies/reorderProductTechnologies";
@@ -171,7 +172,7 @@ export const getPublicDetail = query({
           author: {
             _id: author._id,
             company: author.company,
-            image: author.image,
+            image: await resolveProfileImage(ctx, author),
             name: author.name,
             username,
           },
