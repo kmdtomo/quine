@@ -3,7 +3,7 @@
 > セッションを跨いでの進捗追跡。**新しいセッション開始時はこのファイルを最初に読む**。  
 > 区切りごとに更新。チェック済みはコードの実装・接続を示し、実機検証まで済んだとは限らない。
 
-最終更新: 2026-08-11
+最終更新: 2026-08-13
 
 ## 状態の読み方
 
@@ -49,6 +49,7 @@
 
 ### docs / skill
 
+- [x] 2026-08-13 Quineの概要、背景、解決する課題、将来的な機能をルート`README.md`へ整理。「GitHubだけでは表現できない実績」「企業やプロダクトの技術スタックが見えない」「技術を起点に人とプロダクトを探せない」の3項目へ対応スクリーンショットを追加し、README用assetを`.docs/assets/readme/`へ配置。作業完了後、不要になったルート`.tmp/`を削除
 - [x] 2026-08-01 [quine-implement](../.agents/skills/quine-implement/SKILL.md)を再設計。独立`domain/`を置かず、`features`をUI/任意Next adapter、Convex rootをregistered adapter、`convex/application`を複雑なquery/mutationのDB use case、`convex/workflows`をAI/Action固有フロー、`convex/infra`を外部provider接続とする責務境界へ統一
 - [x] 実装referenceを[project structure](../.agents/skills/quine-implement/references/project-structure.md)、[frontend](../.agents/skills/quine-implement/references/frontend.md)、[Convex](../.agents/skills/quine-implement/references/convex.md)、[data flows](../.agents/skills/quine-implement/references/data-flows.md)、[external services](../.agents/skills/quine-implement/references/external-services.md)、[security](../.agents/skills/quine-implement/references/security.md)、[code rules](../.agents/skills/quine-implement/references/code-rules.md)、[verification](../.agents/skills/quine-implement/references/verification.md)へ再編
 - [x] 通常更新はConvex mutationを直接呼び、Next Server Actionはnative form/cookie/redirect/revalidate等が必要な場合だけ置く方針を明文化
